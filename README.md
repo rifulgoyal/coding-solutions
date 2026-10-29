@@ -21,7 +21,7 @@
 | 🔴 Hard | **0** |
 | **Total** | **10** |
 
-## 🛠️ Languages
+## 🛠️  Languages
 
 | Language | Solutions |
 |:---:|:---:|
