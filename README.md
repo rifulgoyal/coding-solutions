@@ -1,90 +1,54 @@
 <div align="center">
 
-# 🧠 Coding Solutions
+<img src="https://images.weserv.nl/?url=github.com/PushMyCode-HQ.png&w=140&h=140&mask=corners&mrad=28" width="70" height="70" alt="PushMyCode Logo" />
 
-**A growing archive of DSA practice, accepted submissions and alternative approaches.**
+# Coding Solutions
 
-<a href="https://github.com/rifulgoyal/coding-solutions">
-  <img src="https://img.shields.io/badge/GitHub-coding--solutions-181717?style=for-the-badge&logo=github" alt="GitHub repository">
-</a>
-<a href="https://github.com/rifulgoyal/coding-solutions/actions/workflows/update-stats.yml">
-  <img src="https://img.shields.io/github/actions/workflow/status/rifulgoyal/coding-solutions/update-stats.yml?style=for-the-badge&label=dashboard%20automation&logo=githubactions" alt="Dashboard workflow status">
-</a>
+![Total Solved](https://img.shields.io/badge/Total_Solved-11-blue?style=for-the-badge)
+![Streak](https://img.shields.io/badge/Streak-1_days-orange?style=for-the-badge)
+![Last Synced](https://img.shields.io/badge/Last_Synced-2026--12--19-green?style=for-the-badge)
+
+> 🚀 Auto-synced by [**PushMyCode**](https://github.com/PushMyCode-HQ) — solve it, forget it, it's on GitHub.
 
 </div>
 
 ---
 
-## 📊 My progress
+## 📊 Stats
 
-<!-- CODING-STATS:START -->
-<div align="center">
+| Difficulty | Solved |
+|:---:|:---:|
+| 🟢 Easy | **1** |
+| 🟡 Medium | **10** |
+| 🔴 Hard | **0** |
+| **Total** | **11** |
 
-<table>
-<tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-7-2563eb?style=for-the-badge" alt="Unique Problems: 7"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-7-7c3aed?style=for-the-badge" alt="Solution Files: 7"><br><sub>Languages + approaches</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
-</tr>
-</table>
+## 🛠️ Languages
 
-<sub>📅 Last solution update: **2026-12-19**</sub>
+| Language | Solutions |
+|:---:|:---:|
+| Java | **10** |
+| Python | **1** |
 
-</div>
+## 📂 Repository Structure
 
-### 🎯 Unique questions by difficulty
-
-| Difficulty | Unique questions | Share of all questions |
-|:---|---:|:---|
-| 🟢 **Easy** | **2** | `████░░░░░░░░░░` **29%** |
-| 🟡 **Medium** | **5** | `██████████░░░░` **71%** |
-| 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **7** | **100%** |
-
-### 🌐 Unique questions by platform
-
-| Platform | Unique questions | Share of all platform entries |
-|:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **2** | `████░░░░░░░░░░` **29%** |
-| [**CodeChef**](./codechef/) | **5** | `██████████░░░░` **71%** |
-
-### 💻 Solution files by language
-
-| Language | Files |
-|:---|---:|
-| **Java** | **5** |
-| **Python** | **2** |
-
-<sub>One question counts once across platforms by `Canonical problem ID`, or by normalized title when no canonical ID is set. Every source file counts as one solution file; numbered alternative approaches count separately.</sub>
-<!-- CODING-STATS:END -->
-
----
-
-## 🗂️ Explore the repository
-
-| Platform | What you'll find |
-|:---|:---|
-| [**AlgoMaster**](./AlgoMaster/) | DSA curriculum problems, organised by official course chapter and difficulty. |
-| [**CodeChef**](./codechef/) | Competitive programming submissions. |
-
-*More platform folders will appear as solutions are added.*
-
-## ⚙️ How the automation works
-
-Accepted AlgoMaster submissions are synced by **Push-code-Solutions**. GitHub Actions rebuilds this dashboard from the repository files, so the counts come from the actual solutions—not browser-local counters.
-
-## 🧮 Counting rules
-
-- **Unique problems:** one question counts once, regardless of languages or approaches.
-- **Platform totals:** a question counts once on each platform where it appears.
-- **Solution files:** each source file counts separately, including additional languages and `solution-2.py`, `solution-3.py`, etc.
-- **Cross-platform duplicates:** use the same `Canonical problem ID` in matching problem READMEs. When that field is missing, the normalized problem title is used as a fallback.
+```
+📦 coding-solutions/
+├── leetcode/
+│   ├── easy/
+│   ├── medium/
+│   └── hard/
+├── hackerrank/
+├── codechef/
+├── codeforces/
+├── codingninjas/
+└── gfg/
+```
 
 ---
 
 <div align="center">
 
-*Learning in public, one accepted solution at a time.* 🚀
+*Last updated: 2026-12-19* · Powered by [**PushMyCode**](https://github.com/PushMyCode-HQ)
 
 </div>
