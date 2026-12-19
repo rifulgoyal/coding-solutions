@@ -292,9 +292,9 @@ async function upsertFile(token, repo, path, content, message) {
 
 async function updateStats(submission) {
   const stored = await chrome.storage.local.get(["stats", "statsVersion", "syncedProblems"]);
-  // Version 2 counts unique AlgoMaster problem IDs, not accepted attempts.
+  // Version 3 counts unique AlgoMaster problem URL slugs, not accepted attempts.
   // Legacy counters were attempt-based and could overcount repeated submissions.
-  const problems = stored.statsVersion === 2 ? (stored.syncedProblems || {}) : {};
+  const problems = stored.statsVersion === 3 ? (stored.syncedProblems || {}) : {};
   const problemId = toSlug(submission.problemSlug || submission.problemId || submission.problemTitle || "unknown").replace(/^dsa-/, "");
   const difficulty = ["Easy", "Medium", "Hard"].includes(submission.difficulty)
     ? submission.difficulty.toLowerCase()
@@ -314,12 +314,12 @@ async function updateStats(submission) {
     }
   }
 
-  await chrome.storage.local.set({ stats, statsVersion: 2, syncedProblems: problems });
+  await chrome.storage.local.set({ stats, statsVersion: 3, syncedProblems: problems });
 }
 
 async function getStats() {
   const stored = await chrome.storage.local.get(["stats", "statsVersion"]);
-  return stored.statsVersion === 2 && stored.stats
+  return stored.statsVersion === 3 && stored.stats
     ? stored.stats
     : { easy: 0, medium: 0, hard: 0, total: 0, languages: {}, lastSolvedAt: null };
 }
