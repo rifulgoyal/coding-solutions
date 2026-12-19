@@ -1,0 +1,47 @@
+name: Update coding-solutions dashboard
+
+on:
+  push:
+    branches: [main, master]
+  schedule:
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Serialize dashboard runs. If an AlgoMaster sync creates several sequential
+# commits, the final stats-trigger commit is queued after the solution/README
+# commits and recalculates from the newest repository snapshot.
+concurrency:
+  group: coding-solutions-dashboard-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Recalculate dashboard and problem solution links
+        run: python scripts/update_stats.py
+
+      - name: Commit generated README updates
+        run: |
+          git add -A -- README.md ':(glob)**/README.md'
+          if git diff --cached --quiet; then
+            echo "Dashboard and problem README files are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh coding-solutions dashboard [skip ci]"
+          git push
