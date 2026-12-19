@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the coding-solutions README dashboard from repository contents."""
+"""Generate the complete coding-solutions README dashboard from repository contents."""
 
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -10,16 +10,14 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-START = "<!-- CODING-STATS:START -->"
-END = "<!-- CODING-STATS:END -->"
 CODE_EXTENSIONS = {
     ".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".h", ".cpp",
     ".cc", ".hpp", ".cs", ".go", ".rs", ".rb", ".swift", ".kt", ".kts",
-    ".php", ".scala", ".dart", ".r", ".sql"
+    ".php", ".scala", ".dart", ".r", ".sql",
 }
 IGNORED_DIRS = {
     ".git", ".github", ".vscode", ".idea", "node_modules", "scripts",
-    "assets", "docs", "dist", "build", "__pycache__", "venv", ".venv"
+    "assets", "docs", "dist", "build", "__pycache__", "venv", ".venv",
 }
 DIFFICULTIES = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
 GENERIC_STEMS = {"solution", "main", "index", "answer", "program", "code"}
@@ -74,7 +72,8 @@ def read_metadata(problem_dir: Path) -> dict:
     ):
         match = re.search(
             rf"^\|\s*\*\*{re.escape(label)}\*\*\s*\|\s*(.*?)\s*\|\s*$",
-            text, re.M | re.I
+            text,
+            re.M | re.I,
         )
         if match:
             result[key] = clean_cell(match.group(1))
@@ -113,16 +112,13 @@ def infer_difficulty(problem_dir: Path, platform_root: Path) -> str:
 
 
 def flat_directory_groups(files: list[Path], platform_root: Path, directory: Path):
-    """Treat named files in a flat platform/difficulty directory as problems.
-
-    Files with the same stem (for example two-sum.py and two-sum.java) are one
-    problem. Generic solution/main filenames in the same directory are grouped
-    together because their problem title cannot be recovered from the filename.
-    """
+    """Group flat-directory files by problem name or generic solution filename."""
     grouped = defaultdict(list)
     for file in files:
         stem = slug(file.stem)
-        generic = stem in GENERIC_STEMS or bool(re.fullmatch(r"(?:solution|main|answer|program|code)-?\d*", stem))
+        generic = stem in GENERIC_STEMS or bool(
+            re.fullmatch(r"(?:solution|main|answer|program|code)-?\d*", stem)
+        )
         key = "__generic__" if generic else stem
         grouped[key].append(file)
 
@@ -213,8 +209,8 @@ def git_solution_dates() -> list[date]:
     roots = platform_roots()
     if not roots:
         return []
-    # Count only added/modified source files. README-only dashboard commits and
-    # path-only migrations must not artificially extend the solving streak.
+
+    # Count source-code changes only, not README/dashboard or migration commits.
     pathspecs = [
         f":(glob){root.name}/**/*{extension}"
         for root in roots
@@ -223,10 +219,11 @@ def git_solution_dates() -> list[date]:
     try:
         result = subprocess.run(
             ["git", "log", "--format=%cs", "--diff-filter=AM", "--", *pathspecs],
-            cwd=ROOT, check=True, capture_output=True, text=True
+            cwd=ROOT, check=True, capture_output=True, text=True,
         )
     except (subprocess.CalledProcessError, FileNotFoundError):
         return []
+
     dates = set()
     for line in result.stdout.splitlines():
         try:
@@ -271,7 +268,7 @@ def progress_bar(value: int, total: int, width: int = 14) -> str:
     return f"`{'█' * filled}{'░' * (width - filled)}` **{percentage}%**"
 
 
-def render_stats() -> str:
+def render_readme() -> str:
     roots = platform_roots()
     problems, platform_keys, total_solutions, language_counts = problem_records(roots)
     difficulty_counts = Counter(item["difficulty"] for item in problems.values())
@@ -284,8 +281,11 @@ def render_stats() -> str:
     unique_total = len(problems)
 
     lines = [
-        START,
-        '<div align="center">',
+        "# Coding Solutions",
+        "",
+        "A collection of programming problem solutions, organized by platform and topic.",
+        "",
+        "<div align=\"center\">",
         "",
         "<table>",
         "<tr>",
@@ -299,18 +299,22 @@ def render_stats() -> str:
         "",
         "</div>",
         "",
-        "### 🎯 Unique questions by difficulty",
+        "---",
+        "",
+        "## 📊 Progress by difficulty",
         "",
         "| Difficulty | Unique questions | Share of all questions |",
         "|:---|---:|:---|",
     ]
+
     for label, icon in (("Easy", "🟢"), ("Medium", "🟡"), ("Hard", "🔴"), ("Unknown", "⚪")):
         count = difficulty_counts[label]
         lines.append(f"| {icon} **{label}** | **{count}** | {progress_bar(count, unique_total)} |")
     lines.append(f"| **Total** | **{unique_total}** | **{'100%' if unique_total else '—'}** |")
+
     lines += [
         "",
-        "### 🌐 Unique questions by platform",
+        "## 🌐 Progress by platform",
         "",
         "| Platform | Unique questions | Share of all platform entries |",
         "|:---|---:|:---|",
@@ -325,7 +329,7 @@ def render_stats() -> str:
 
     lines += [
         "",
-        "### 💻 Solution files by language",
+        "## 💻 Solution files by language",
         "",
         "| Language | Files |",
         "|:---|---:|",
@@ -338,32 +342,38 @@ def render_stats() -> str:
 
     lines += [
         "",
+        "## 📁 Repository structure",
+        "",
+        "```text",
+        "coding-solutions/",
+    ]
+    for index, root in enumerate(roots):
+        branch = "└──" if index == len(roots) - 1 else "├──"
+        lines.append(f"{branch} {root.name}/")
+    if not roots:
+        lines.append("└── (platform folders will appear here)")
+    lines += [
+        "```",
+        "",
+        "---",
+        "",
         "<sub>One question counts once across platforms by `Canonical problem ID`, or by normalized title when no canonical ID is set. Every source file counts as one solution file; numbered alternative approaches count separately.</sub>",
-        END,
+        "",
+        f"<sub>Dashboard generated automatically on {date.today().isoformat()}.</sub>",
+        "",
     ]
     return "\n".join(lines)
 
 
 def update_readme() -> None:
-    readme = ROOT / "README.md"
-    if not readme.is_file():
-        raise SystemExit("README.md was not found. Add the dashboard README template first.")
-
-    current = readme.read_text(encoding="utf-8")
-    if current.count(START) != 1 or current.count(END) != 1 or current.index(START) > current.index(END):
-        raise SystemExit(
-            "README.md must contain exactly one CODING-STATS:START and CODING-STATS:END marker. "
-            "No files were changed. Restore the provided README template and retry."
-        )
-
     update_problem_solution_lists(platform_roots())
-    generated = render_stats()
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
-    updated = pattern.sub(lambda _: generated, current)
-    if updated != current:
-        readme.write_text(updated.rstrip() + "\n", encoding="utf-8")
+    generated = render_readme()
+    readme = ROOT / "README.md"
+    current = readme.read_text(encoding="utf-8", errors="replace") if readme.is_file() else ""
+    if generated != current:
+        readme.write_text(generated, encoding="utf-8")
 
 
 if __name__ == "__main__":
     update_readme()
-    print("Coding-solutions dashboard updated from repository files.")
+    print("Complete coding-solutions README generated from repository files.")
