@@ -56,7 +56,7 @@ vm.runInNewContext(
 function submit(problemId, code) {
   location.pathname = `/learn/dsa/${problemId}`;
   location.href = `https://algomaster.io/learn/dsa/${problemId}`;
-  heading.textContent = problemId.replace(/-/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
+  heading.textContent = problemId.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
   listeners.message({
     source: windowStub,
     origin: location.origin,
@@ -76,7 +76,7 @@ function submit(problemId, code) {
   await new Promise(resolve => setTimeout(resolve, 100));
   assert.deepEqual(sent, ["max-consecutive-ones", "length-of-last-word"]);
   assert.equal(maxActive, 1, "the content-script queue sends one submission at a time");
-  assert.equal(windowStub.__PCS_TEST_HOOKS__.getProblemSlug(), "max-consecutive-ones");
+  assert.equal(windowStub.__PCS_TEST_HOOKS__.getProblemSlug(), "length-of-last-word");
   console.log("Content submission queue: 3 checks passed.");
 })().catch(error => {
   console.error(error);

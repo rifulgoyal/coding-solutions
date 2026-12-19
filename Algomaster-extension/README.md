@@ -11,7 +11,7 @@ Automatically sync accepted AlgoMaster submissions to your existing GitHub codin
 - Includes known curriculum fallbacks for Max Consecutive Ones, Length of Last Word and Swap Two Numbers.
 - Keeps the problem statement and examples, and stops before the learning article instead of removing a parent container.
 - Serializes GitHub writes across tabs and retries SHA conflicts.
-- Counts unique problem IDs in the popup instead of counting every accepted resubmission as a new solve. The first v1.5.0 run resets the old attempt-based local counters.
+- Counts unique problem URL slugs in the popup, so different questions never collapse just because AlgoMaster reuses an API identifier. The first v1.5.0 run resets the old local counters.
 - Displays the exact extension version in `chrome://extensions`, the popup and `VERSION.txt`.
 
 ## Folder structure
