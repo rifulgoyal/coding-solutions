@@ -1,17 +1,17 @@
-# Push-code-Solutions (AM v1.4.0)
+# Push-code-Solutions (AM v1.5.0)
 
-**Extension version: `1.4.0`** · Chrome Manifest V3
+**Extension version: `1.5.0`** · Chrome Manifest V3
 
 Automatically sync accepted AlgoMaster submissions to your existing GitHub coding-solutions repository.
 
-## What changed in v1.4.0
+## What changed in v1.5.0
 
 - Reads the actual AlgoMaster course outline: **Phase → Main topic/chapter → Curriculum pattern**.
 - Uses only the main topic/chapter as the folder level; phase and pattern stay in the problem README.
 - Includes known curriculum fallbacks for Max Consecutive Ones, Length of Last Word and Swap Two Numbers.
 - Keeps the problem statement and examples, and stops before the learning article instead of removing a parent container.
 - Serializes GitHub writes across tabs and retries SHA conflicts.
-- Counts unique problem IDs in the popup instead of counting every accepted resubmission as a new solve. The first v1.4.0 run resets the old attempt-based local counters.
+- Counts unique problem URL slugs in the popup, so different questions never collapse just because AlgoMaster reuses an API identifier. The first v1.5.0 run resets the old local counters.
 - Displays the exact extension version in `chrome://extensions`, the popup and `VERSION.txt`.
 
 ## Folder structure
@@ -45,7 +45,7 @@ Swap Two Numbers is under **Phase 0.5: Programming Basics → Beginner On-Ramp �
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. **Recommended update:** copy the contents of the extracted `Push-code-Solutions` folder over the folder that Chrome already loads. Keep the old folder path and extension entry so Chrome keeps the same extension identity and stored GitHub settings.
 4. Click **Reload** on the existing extension card.
-5. Confirm that the extension is named **Push-code-Solutions (AM v1.4.0)** and shows version **1.4.0 (AlgoMaster classification fix)** in its details.
+5. Confirm that the extension is named **Push-code-Solutions (AM v1.4.0)** and shows version **1.5.0 (problem identity and README improvements)** in its details.
 6. If you load it from a completely new folder instead, Chrome may assign a different extension ID; you may need to reconnect your GitHub token and select the repository again.
 
 ## GitHub statistics files
