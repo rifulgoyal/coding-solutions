@@ -1,0 +1,54 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const storage = {};
+const chrome = {
+  runtime: { onMessage: { addListener() {} } },
+  storage: {
+    local: {
+      async get(keys) {
+        const names = Array.isArray(keys) ? keys : [keys];
+        return Object.fromEntries(names.map(key => [key, storage[key]]));
+      },
+      async set(values) { Object.assign(storage, values); },
+    },
+  },
+};
+const context = { chrome, console, fetch: async () => {}, URL, Promise, Date, globalThis: null, __PCS_TEST_MODE__: true };
+context.globalThis = context;
+const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8");
+vm.runInNewContext(source, context);
+const { updateStats, getStats, buildSolutionFile, getProblemFolder } = context.__PCS_TEST_HOOKS__;
+
+(async () => {
+  await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "python" });
+  await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "python" });
+  await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "java" });
+  await updateStats({ problemId: "length-of-last-word", difficulty: "Easy", language: "python" });
+
+  const stats = await getStats();
+  assert.equal(stats.total, 2, "repeat submissions must not increase unique problem count");
+  assert.equal(stats.easy, 2);
+  assert.equal(stats.languages.python, 2, "same problem/language pair counts once");
+  assert.equal(stats.languages.java, 1, "another language is a separate implementation");
+  assert.equal(buildSolutionFile({ code: "print('solution')\n\n" }), "print('solution')\n");
+  assert.equal(
+    getProblemFolder({ mainTopic: "Arrays and Strings Basics", difficulty: "Easy", problemTitle: "Max Consecutive Ones" }).folder,
+    "AlgoMaster/arrays-and-strings-basics/Easy/max-consecutive-ones"
+  );
+  assert.equal(
+    getProblemFolder({ mainTopic: "Arrays and Strings Basics", difficulty: "Easy", problemTitle: "Incorrect DOM Heading", problemId: "dsa-max-consecutive-ones" }).folder,
+    "AlgoMaster/arrays-and-strings-basics/Easy/max-consecutive-ones",
+    "stable platform problem ID must take priority over a potentially incorrect page heading"
+  );
+  assert.equal(
+    getProblemFolder({ mainTopic: "", difficulty: "Easy", problemTitle: "New Problem" }).folder,
+    "AlgoMaster/uncategorized/Easy/new-problem"
+  );
+  console.log("Extension background stats: 8 checks passed.");
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
