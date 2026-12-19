@@ -54,6 +54,9 @@ vm.runInNewContext(
 );
 
 function submit(problemId, code) {
+  location.pathname = `/learn/dsa/${problemId}`;
+  location.href = `https://algomaster.io/learn/dsa/${problemId}`;
+  heading.textContent = problemId.replace(/-/g, " ").replace(/\\b\\w/g, char => char.toUpperCase());
   listeners.message({
     source: windowStub,
     origin: location.origin,
