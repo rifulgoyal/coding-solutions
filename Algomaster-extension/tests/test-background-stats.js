@@ -23,13 +23,14 @@ vm.runInNewContext(source, context);
 const { updateStats, getStats, buildSolutionFile, getProblemFolder } = context.__PCS_TEST_HOOKS__;
 
 (async () => {
-  await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "python" });
+  await updateStats({ problemId: "shared-category-id", problemSlug: "max-consecutive-ones", difficulty: "Easy", language: "python" });
+  await updateStats({ problemId: "shared-category-id", problemSlug: "length-of-last-word", difficulty: "Easy", language: "python" });
   await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "python" });
   await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "java" });
   await updateStats({ problemId: "length-of-last-word", difficulty: "Easy", language: "python" });
 
   const stats = await getStats();
-  assert.equal(stats.total, 2, "repeat submissions must not increase unique problem count");
+  assert.equal(stats.total, 2, "different problem slugs must count separately even if the API ID is shared");
   assert.equal(stats.easy, 2);
   assert.equal(stats.languages.python, 2, "same problem/language pair counts once");
   assert.equal(stats.languages.java, 1, "another language is a separate implementation");

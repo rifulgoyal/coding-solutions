@@ -234,7 +234,7 @@ function getProblemFolder(submission) {
     : "";
   const difficulty = ["Easy", "Medium", "Hard"].includes(submission.difficulty) ? submission.difficulty : "Unknown";
   const problemTitle = String(submission.problemTitle || submission.problemId || "Unknown Problem").trim();
-  const problemSlug = toSlug(submission.problemId || "").replace(/^dsa-/, "")
+  const problemSlug = toSlug(submission.problemSlug || submission.problemId || "").replace(/^dsa-/, "")
     || toSlug(problemTitle) || "unknown-problem";
   return {
     folder: `AlgoMaster/${topic}/${difficulty}/${problemSlug}`,
@@ -295,7 +295,7 @@ async function updateStats(submission) {
   // Version 2 counts unique AlgoMaster problem IDs, not accepted attempts.
   // Legacy counters were attempt-based and could overcount repeated submissions.
   const problems = stored.statsVersion === 2 ? (stored.syncedProblems || {}) : {};
-  const problemId = toSlug(submission.problemId || submission.problemTitle || "unknown").replace(/^dsa-/, "");
+  const problemId = toSlug(submission.problemSlug || submission.problemId || submission.problemTitle || "unknown").replace(/^dsa-/, "");
   const difficulty = ["Easy", "Medium", "Hard"].includes(submission.difficulty)
     ? submission.difficulty.toLowerCase()
     : "unknown";
@@ -352,22 +352,98 @@ function markdownCell(value) {
 async function buildReadme(sub, token, repo, folder) {
   const date = new Date(sub.timestamp || Date.now()).toISOString().slice(0, 10);
   const solutionFiles = await listSolutionFiles(token, repo, folder);
-  const externalLink = sub.externalUrl ? `[Open original problem](${sub.externalUrl})` : "Not available";
-  const video = sub.videoAvailable ? "Available on AlgoMaster" : "Not detected";
-  const topics = (sub.topics || []).map(markdownCell).join(", ") || "Not provided";
-  const companies = (sub.companies || []).map(markdownCell).join(", ") || "Not provided";
-  const description = String(sub.description || "Problem statement could not be extracted from the page. See the AlgoMaster link below.").trim();
-  const pattern = markdownCell(sub.pattern || sub.category);
-  const classification = sub.mainTopic ? "Detected" : "Needs review";
-  const title = markdownCell(sub.problemTitle);
-  const language = markdownCell(sub.language);
-  const problemId = markdownCell(sub.problemId);
-  const canonicalId = markdownCell(sub.canonicalProblemId || toSlug(sub.problemTitle));
-  const mainTopic = markdownCell(sub.mainTopic);
-  const phase = markdownCell(sub.phase);
-  const category = markdownCell(sub.category);
+  const description = String(sub.description || "").trim()
+    || "The problem statement could not be extracted. Use the AlgoMaster page for the full statement.";
+  const title = markdownCell(sub.problemTitle || "Untitled problem");
+  const language = String(sub.language || "text").toLowerCase();
+  const code = String(sub.code || "").replace(/^\uFEFF/, "").trimEnd();
+  const fenceLength = Math.max(3, ...((code.match(/`+/g) || []).map(value => value.length + 1)));
+  const fence = "`".repeat(fenceLength);
+  const difficulty = markdownCell(sub.difficulty || "Unknown");
+  const difficultyColor = ({ Easy: "2ea44f", Medium: "d29922", Hard: "d73a49" })[difficulty] || "6e7781";
+  const algoMasterBadge = `[![AlgoMaster](https://img.shields.io/badge/AlgoMaster-Problem%20page-2563eb?style=for-the-badge)](${sub.url})`;
+  let originalBadge = "";
+  if (sub.externalUrl) {
+    let host = "Original problem";
+    let logo = "";
+    try {
+      const url = new URL(sub.externalUrl);
+      if (/leetcode\\.com$/i.test(url.hostname)) { host = "LeetCode"; logo = "&logo=leetcode&logoColor=white"; }
+      else if (/geeksforgeeks\\.org$/i.test(url.hostname)) { host = "GeeksforGeeks"; logo = "&logo=geeksforgeeks&logoColor=white"; }
+      else if (/codechef\\.com$/i.test(url.hostname)) { host = "CodeChef"; logo = "&logo=codechef&logoColor=white"; }
+      else host = url.hostname.replace(/^www\\./, "");
+    } catch (_) {}
+    const label = encodeURIComponent(host);
+    originalBadge = `[![${host}](https://img.shields.io/badge/${label}-Original%20problem-111827?style=for-the-badge${logo})](${sub.externalUrl})`;
+  }
 
-  return `<div align="center">\n\n# ${title}\n\n**AlgoMaster · ${markdownCell(sub.difficulty || "Unknown")} · ${language}**\n\n${sub.externalUrl ? `[Original problem](${sub.externalUrl}) · ` : ""}[AlgoMaster page](${sub.url})\n\n</div>\n\n> Automatically synced after an accepted submission.\n\n## 🧭 Curriculum metadata\n\n| Field | Value |\n|---|---|\n| **Platform** | AlgoMaster |\n| **Platform problem ID** | \`${problemId}\` |\n| **Canonical problem ID** | \`${canonicalId}\` |\n| **Difficulty** | ${markdownCell(sub.difficulty || "Unknown")} |\n| **Main topic** | ${mainTopic} |\n| **Phase** | ${phase} |\n| **Category** | ${category} |\n| **Curriculum pattern** | ${pattern} |\n| **Classification status** | ${classification} (${markdownCell(sub.classificationSource || "unknown source")}) |\n| **Topics** | ${topics} |\n| **Company tags** | ${companies} |\n| **Frequency** | ${sub.frequency ?? "Not available"} |\n| **Video explanation** | ${video} |\n| **Original problem** | ${externalLink} |\n| **AlgoMaster page** | [Open problem](${sub.url}) |\n\n## 📝 Problem statement, examples and constraints\n\n${description}\n\n## 💻 Latest accepted submission\n\n| Metric | Value |\n|---|---|\n| **Language** | ${language} |\n| **Verdict** | Accepted |\n| **Tests passed** | ${sub.passedTests ?? "N/A"}/${sub.totalTests ?? "N/A"} |\n| **Failed tests** | ${sub.failedTests ?? "N/A"} |\n| **Runtime** | ${sub.runtime ?? "N/A"} ms |\n| **Memory** | ${sub.memory ?? "N/A"} MB |\n| **Last synced** | ${date} |\n\n## 📂 Solution files\n\n<!-- SOLUTION-FILES:START -->\n${solutionFiles.map(file => `- [\`${file}\`](./${file})`).join("\n") || "- No solution files found."}\n<!-- SOLUTION-FILES:END -->\n\n---\n\n*Synced by Push-code-Solutions.*\n`;
+  const statement = description
+    .replace(/^Example\\s+(\\d+)\\s*:/gim, "### Example $1")
+    .replace(/^Constraints\\s*:/gim, "## Constraints");
+  const metadata = [
+    ["Platform", "AlgoMaster"],
+    ["Platform problem ID", sub.platformProblemId || sub.problemId],
+    ["Canonical problem ID", sub.problemSlug || sub.problemId || toSlug(sub.problemTitle)],
+    ["Difficulty", sub.difficulty || "Unknown"],
+    ["Main topic", sub.mainTopic],
+    ["Phase", sub.phase],
+    ["Category", sub.category],
+    ["Curriculum pattern", sub.pattern || sub.category],
+    ["Classification status", sub.mainTopic ? "Detected" : "Needs review"],
+    ["Classification source", sub.classificationSource],
+    ["Topics", (sub.topics || []).join(", ")],
+    ["Company tags", (sub.companies || []).join(", ")],
+    ["Frequency", sub.frequency],
+    ["AlgoMaster page", sub.url],
+    ["Original problem", sub.externalUrl],
+    ["Language", sub.language],
+    ["Verdict", "Accepted"],
+    ["Tests passed", sub.passedTests == null ? null : `${sub.passedTests}/${sub.totalTests ?? "N/A"}`],
+    ["Failed tests", sub.failedTests],
+    ["Runtime", sub.runtime == null ? null : `${sub.runtime} ms`],
+    ["Memory", sub.memory == null ? null : `${sub.memory} MB`],
+    ["Last synced", date]
+  ].filter(([, value]) => value != null && String(value).trim() !== "")
+    .map(([key, value]) => `| **${key}** | ${markdownCell(value)} |`).join("\\n");
+
+  return `<div align="center">
+
+# ${title}
+
+![Difficulty](https://img.shields.io/badge/Difficulty-${encodeURIComponent(difficulty)}-${difficultyColor}?style=flat-square) ${algoMasterBadge} ${originalBadge}
+
+</div>
+
+## 📝 Problem statement
+
+${statement}
+
+## 💻 Accepted solution
+
+**${markdownCell(sub.language || "Source")}**
+
+\\${fence}${language}
+${code || "No source code was included in this submission."}
+\\${fence}
+
+## 📂 Solution files
+
+<!-- SOLUTION-FILES:START -->
+${solutionFiles.map(file => `- [\`${file}\`](./${file})`).join("\\n") || "- No solution files found."}
+<!-- SOLUTION-FILES:END -->
+
+<details>
+<summary>📋 Problem and submission metadata</summary>
+
+| Field | Value |
+|---|---|
+${metadata}
+
+</details>
+
+---
+*Automatically synced by Push-code-Solutions.*
+`;
 }
 
 async function listSolutionFiles(token, repo, folder) {

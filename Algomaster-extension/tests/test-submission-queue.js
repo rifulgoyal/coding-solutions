@@ -73,6 +73,7 @@ function submit(problemId, code) {
   await new Promise(resolve => setTimeout(resolve, 100));
   assert.deepEqual(sent, ["max-consecutive-ones", "length-of-last-word"]);
   assert.equal(maxActive, 1, "the content-script queue sends one submission at a time");
+  assert.equal(windowStub.__PCS_TEST_HOOKS__.getProblemSlug(), "max-consecutive-ones");
   console.log("Content submission queue: 3 checks passed.");
 })().catch(error => {
   console.error(error);

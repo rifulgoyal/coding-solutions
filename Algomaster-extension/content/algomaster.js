@@ -42,12 +42,15 @@
       return;
     }
 
-    const key = `${request.problemId}:${request.language}:${request.code}`;
+    const problemSlug = getProblemSlug();
+    const key = `${problemSlug || request.problemId}:${request.language}:${request.code}`;
     if (completedSubmissionKeys.has(key) || pendingSubmissionKeys.has(key)) return;
 
     const curriculum = getCurriculumMetadata(request.problemId);
     const submission = {
-      problemId: request.problemId,
+      problemId: problemSlug || request.problemId,
+      problemSlug,
+      platformProblemId: request.problemId,
       problemTitle: getProblemTitle(),
       difficulty: getDifficulty(),
       ...curriculum,
@@ -103,6 +106,11 @@
       }
     });
   });
+
+  function getProblemSlug() {
+    return decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "")
+      .toLowerCase().replace(/^dsa-/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
 
   function getProblemTitle() {
     const pathSlug = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "")
@@ -387,7 +395,7 @@
   }
 
   if (window.__PCS_TEST_MODE__) {
-    window.__PCS_TEST_HOOKS__ = { parseCurriculumLines, getCurriculumMetadata, getProblemTitle };
+    window.__PCS_TEST_HOOKS__ = { parseCurriculumLines, getCurriculumMetadata, getProblemTitle, getProblemSlug };
   }
 
   console.info("[Push-code-Solutions] AlgoMaster integration loaded. Waiting for accepted submissions.");
