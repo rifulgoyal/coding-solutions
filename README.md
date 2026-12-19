@@ -1,54 +1,59 @@
-<div align="center">
-
-<img src="https://images.weserv.nl/?url=github.com/PushMyCode-HQ.png&w=140&h=140&mask=corners&mrad=28" width="70" height="70" alt="PushMyCode Logo" />
-
 # Coding Solutions
 
-![Total Solved](https://img.shields.io/badge/Total_Solved-11-blue?style=for-the-badge)
-![Streak](https://img.shields.io/badge/Streak-1_days-orange?style=for-the-badge)
-![Last Synced](https://img.shields.io/badge/Last_Synced-2026--12--19-green?style=for-the-badge)
-
-> 🚀 Auto-synced by [**PushMyCode**](https://github.com/PushMyCode-HQ) — solve it, forget it, it's on GitHub.
-
-</div>
-
----
-
-## 📊 Stats
-
-| Difficulty | Solved |
-|:---:|:---:|
-| 🟢 Easy | **1** |
-| 🟡 Medium | **10** |
-| 🔴 Hard | **0** |
-| **Total** | **11** |
-
-## 🛠️ Languages
-
-| Language | Solutions |
-|:---:|:---:|
-| Java | **10** |
-| Python | **1** |
-
-## 📂 Repository Structure
-
-```
-📦 coding-solutions/
-├── leetcode/
-│   ├── easy/
-│   ├── medium/
-│   └── hard/
-├── hackerrank/
-├── codechef/
-├── codeforces/
-├── codingninjas/
-└── gfg/
-```
-
----
+A collection of programming problem solutions, organized by platform and topic.
 
 <div align="center">
 
-*Last updated: 2026-12-19* · Powered by [**PushMyCode**](https://github.com/PushMyCode-HQ)
+<table>
+<tr>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-7-2563eb?style=for-the-badge" alt="Unique Problems: 7"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-8-7c3aed?style=for-the-badge" alt="Solution Files: 8"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
+</tr>
+</table>
+
+<sub>📅 Last solution update: **2026-12-19**</sub>
 
 </div>
+
+---
+
+## 📊 Progress by difficulty
+
+| Difficulty | Unique questions | Share of all questions |
+|:---|---:|:---|
+| 🟢 **Easy** | **2** | `████░░░░░░░░░░` **29%** |
+| 🟡 **Medium** | **5** | `██████████░░░░` **71%** |
+| 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
+| ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
+| **Total** | **7** | **100%** |
+
+## 🌐 Progress by platform
+
+| Platform | Unique questions | Share of all platform entries |
+|:---|---:|:---|
+| [**AlgoMaster**](./AlgoMaster/) | **2** | `████░░░░░░░░░░` **25%** |
+| [**CodeChef**](./codechef/) | **5** | `█████████░░░░░` **62%** |
+| [**LeetCode**](./leetcode/) | **1** | `██░░░░░░░░░░░░` **12%** |
+
+## 💻 Solution files by language
+
+| Language | Files |
+|:---|---:|
+| **Java** | **5** |
+| **Python** | **3** |
+
+## 📁 Repository structure
+
+```text
+coding-solutions/
+├── AlgoMaster/
+├── codechef/
+└── leetcode/
+```
+
+---
+
+<sub>One question counts once across platforms by `Canonical problem ID`, or by normalized title when no canonical ID is set. Every source file counts as one solution file; numbered alternative approaches count separately.</sub>
+
+<sub>Dashboard generated automatically on 2026-12-19.</sub>
