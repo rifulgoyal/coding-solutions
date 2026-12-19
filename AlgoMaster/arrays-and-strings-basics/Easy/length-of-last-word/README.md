@@ -70,6 +70,8 @@ class Solution:
 | Field | Value |
 |---|---|
 | **Platform** | AlgoMaster |
+| **Platform problem ID** | `length-of-last-word` |
+| **Canonical problem ID** | `length-of-last-word` |
 | **Difficulty** | Easy |
 | **Main topic** | Arrays and Strings Basics |
 | **Phase** | Phase 1: Array and String Patterns |
