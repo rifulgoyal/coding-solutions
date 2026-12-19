@@ -503,8 +503,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       case "get_status": {
         const data = await chrome.storage.local.get([
           "github_token", "github_user", "github_avatar",
-          "github_name", "selected_repo", "stats", "statsVersion", "syncedProblems"
+          "github_name", "selected_repo", "statsVersion", "syncedProblems"
         ]);
+        data.stats = await getStats();
         sendResponse(data);
         break;
       }
