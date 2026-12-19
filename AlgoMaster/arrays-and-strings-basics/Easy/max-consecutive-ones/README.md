@@ -39,6 +39,8 @@ No solution source file is currently stored in this problem folder, so no submit
 | Field | Value |
 |---|---|
 | **Platform** | AlgoMaster |
+| **Platform problem ID** | `max-consecutive-ones` |
+| **Canonical problem ID** | `max-consecutive-ones` |
 | **Difficulty** | Easy |
 | **Main topic** | Arrays and Strings Basics |
 | **Phase** | Phase 1: Array and String Patterns |

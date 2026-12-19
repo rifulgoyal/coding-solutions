@@ -44,6 +44,8 @@ class Solution:
 | Field | Value |
 |---|---|
 | **Platform** | AlgoMaster |
+| **Platform problem ID** | `swap-two-numbers` |
+| **Canonical problem ID** | `swap-two-numbers` |
 | **Difficulty** | Easy |
 | **Main topic** | Beginner On-Ramp |
 | **Phase** | Phase 0.5: Programming Basics |
