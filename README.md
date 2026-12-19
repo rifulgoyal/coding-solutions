@@ -6,8 +6,8 @@ A collection of programming problem solutions, organized by platform and topic.
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-7-2563eb?style=for-the-badge" alt="Unique Problems: 7"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-8-7c3aed?style=for-the-badge" alt="Solution Files: 8"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-11-2563eb?style=for-the-badge" alt="Unique Problems: 11"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-17-7c3aed?style=for-the-badge" alt="Solution Files: 17"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -22,25 +22,27 @@ A collection of programming problem solutions, organized by platform and topic.
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **2** | `████░░░░░░░░░░` **29%** |
-| 🟡 **Medium** | **5** | `██████████░░░░` **71%** |
+| 🟢 **Easy** | **2** | `███░░░░░░░░░░░` **18%** |
+| 🟡 **Medium** | **5** | `██████░░░░░░░░` **45%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **7** | **100%** |
+| ⚪ **Unknown** | **4** | `█████░░░░░░░░░` **36%** |
+| **Total** | **11** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **2** | `████░░░░░░░░░░` **25%** |
-| [**CodeChef**](./codechef/) | **5** | `█████████░░░░░` **62%** |
-| [**LeetCode**](./leetcode/) | **1** | `██░░░░░░░░░░░░` **12%** |
+| [**AlgoMaster**](./AlgoMaster/) | **2** | `██░░░░░░░░░░░░` **17%** |
+| [**Algomaster-Extension**](./Algomaster-extension/) | **4** | `█████░░░░░░░░░` **33%** |
+| [**CodeChef**](./codechef/) | **5** | `██████░░░░░░░░` **42%** |
+| [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **8%** |
 
 ## 💻 Solution files by language
 
 | Language | Files |
 |:---|---:|
 | **Java** | **5** |
+| **JavaScript** | **9** |
 | **Python** | **3** |
 
 ## 📁 Repository structure
@@ -48,6 +50,7 @@ A collection of programming problem solutions, organized by platform and topic.
 ```text
 coding-solutions/
 ├── AlgoMaster/
+├── Algomaster-extension/
 ├── codechef/
 └── leetcode/
 ```
