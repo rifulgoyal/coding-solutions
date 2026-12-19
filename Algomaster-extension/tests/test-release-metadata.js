@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.join(__dirname, "..");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+const popup = fs.readFileSync(path.join(root, "popup/popup.html"), "utf8");
+const versionFile = fs.readFileSync(path.join(root, "VERSION.txt"), "utf8");
+assert.equal(manifest.version, "1.4.0");
+assert.equal(manifest.version_name, "1.4.0 (AlgoMaster classification fix)");
+assert.match(manifest.name, /v1\.4\.0/);
+assert.match(popup, /v1\.4\.0/);
+assert.match(versionFile, /Version: 1\.4\.0/);
+console.log("Extension release metadata: 5 checks passed.");
