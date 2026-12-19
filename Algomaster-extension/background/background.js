@@ -368,18 +368,18 @@ async function buildReadme(sub, token, repo, folder) {
     let logo = "";
     try {
       const url = new URL(sub.externalUrl);
-      if (/leetcode\\.com$/i.test(url.hostname)) { host = "LeetCode"; logo = "&logo=leetcode&logoColor=white"; }
-      else if (/geeksforgeeks\\.org$/i.test(url.hostname)) { host = "GeeksforGeeks"; logo = "&logo=geeksforgeeks&logoColor=white"; }
-      else if (/codechef\\.com$/i.test(url.hostname)) { host = "CodeChef"; logo = "&logo=codechef&logoColor=white"; }
-      else host = url.hostname.replace(/^www\\./, "");
+      if (/leetcode\.com$/i.test(url.hostname)) { host = "LeetCode"; logo = "&logo=leetcode&logoColor=white"; }
+      else if (/geeksforgeeks\.org$/i.test(url.hostname)) { host = "GeeksforGeeks"; logo = "&logo=geeksforgeeks&logoColor=white"; }
+      else if (/codechef\.com$/i.test(url.hostname)) { host = "CodeChef"; logo = "&logo=codechef&logoColor=white"; }
+      else host = url.hostname.replace(/^www\./, "");
     } catch (_) {}
     const label = encodeURIComponent(host);
     originalBadge = `[![${host}](https://img.shields.io/badge/${label}-Original%20problem-111827?style=for-the-badge${logo})](${sub.externalUrl})`;
   }
 
   const statement = description
-    .replace(/^Example\\s+(\\d+)\\s*:/gim, "### Example $1")
-    .replace(/^Constraints\\s*:/gim, "## Constraints");
+    .replace(/^Example\s+(\d+)\s*:/gim, "### Example $1")
+    .replace(/^Constraints\s*:/gim, "## Constraints");
   const metadata = [
     ["Platform", "AlgoMaster"],
     ["Platform problem ID", sub.platformProblemId || sub.problemId],
@@ -404,7 +404,7 @@ async function buildReadme(sub, token, repo, folder) {
     ["Memory", sub.memory == null ? null : `${sub.memory} MB`],
     ["Last synced", date]
   ].filter(([, value]) => value != null && String(value).trim() !== "")
-    .map(([key, value]) => `| **${key}** | ${markdownCell(value)} |`).join("\\n");
+    .map(([key, value]) => `| **${key}** | ${markdownCell(value)} |`).join("\n");
 
   return `<div align="center">
 
@@ -422,14 +422,14 @@ ${statement}
 
 **${markdownCell(sub.language || "Source")}**
 
-\\${fence}${language}
+${fence}${language}
 ${code || "No source code was included in this submission."}
-\\${fence}
+${fence}
 
 ## 📂 Solution files
 
 <!-- SOLUTION-FILES:START -->
-${solutionFiles.map(file => `- [\`${file}\`](./${file})`).join("\\n") || "- No solution files found."}
+${solutionFiles.map(file => `- [\`${file}\`](./${file})`).join("\n") || "- No solution files found."}
 <!-- SOLUTION-FILES:END -->
 
 <details>
