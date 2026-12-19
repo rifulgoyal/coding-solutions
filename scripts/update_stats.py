@@ -18,6 +18,7 @@ CODE_EXTENSIONS = {
 IGNORED_DIRS = {
     ".git", ".github", ".vscode", ".idea", "node_modules", "scripts",
     "assets", "docs", "dist", "build", "__pycache__", "venv", ".venv",
+    "Algomaster-extension",
 }
 DIFFICULTIES = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
 GENERIC_STEMS = {"solution", "main", "index", "answer", "program", "code"}
@@ -134,7 +135,11 @@ def flat_directory_groups(files: list[Path], platform_root: Path, directory: Pat
 
 
 def problem_records(roots: list[Path]):
-    """Return unique questions, per-platform questions, file and language totals."""
+    """Return unique questions, per-platform questions, file and language totals.
+
+    Question identity comes from the problem title (or its own platform ID as a
+    fallback), never from curriculum topic/category metadata.
+    """
     problems = {}
     platform_problem_keys = set()
     total_solutions = 0
@@ -148,7 +153,17 @@ def problem_records(roots: list[Path]):
             files_by_dir[file.parent].append(file)
             language_counts[LANGUAGE_NAMES.get(file.suffix.lower(), file.suffix[1:].upper())] += 1
 
-        for problem_dir, problem_files in files_by_dir.items():
+        problem_dirs = set(files_by_dir)
+        # A real problem remains countable even if its README exists before its
+        # first solution file is uploaded.
+        for readme in platform_root.rglob("README.md"):
+            directory = readme.parent
+            metadata = read_metadata(directory)
+            if metadata.get("problem_id") or metadata.get("canonical_id"):
+                problem_dirs.add(directory)
+
+        for problem_dir in problem_dirs:
+            problem_files = files_by_dir.get(problem_dir, [])
             metadata = read_metadata(problem_dir)
             is_flat = problem_dir == platform_root or problem_dir.name.lower() in DIFFICULTIES
             if is_flat and not metadata:
@@ -158,14 +173,17 @@ def problem_records(roots: list[Path]):
                 candidates = [(title, problem_files, infer_difficulty(problem_dir, platform_root))]
 
             for title, grouped_files, path_difficulty in candidates:
-                canonical_value = metadata.get("canonical_id") or slug(title)
-                canonical = slug(canonical_value) or slug(grouped_files[0].stem)
+                # Never use Main topic, Category, or Curriculum pattern as an ID.
+                # Those fields describe groups containing many different questions.
+                identity = slug(title) or slug(metadata.get("problem_id", "")) or slug(problem_dir.name)
+                if not identity:
+                    continue
                 difficulty = (metadata.get("difficulty") or path_difficulty or "Unknown").title()
                 if difficulty not in {"Easy", "Medium", "Hard"}:
                     difficulty = path_difficulty
                 platform = display_platform(metadata.get("platform") or platform_root.name)
 
-                record = problems.setdefault(canonical, {
+                record = problems.setdefault(identity, {
                     "title": title,
                     "difficulty": "Unknown",
                     "platforms": set(),
@@ -173,10 +191,9 @@ def problem_records(roots: list[Path]):
                 record["platforms"].add(platform)
                 if record["difficulty"] == "Unknown" and difficulty != "Unknown":
                     record["difficulty"] = difficulty
-                platform_problem_keys.add((platform, canonical))
+                platform_problem_keys.add((platform, identity))
 
     return problems, platform_problem_keys, total_solutions, language_counts
-
 
 def update_problem_solution_lists(roots: list[Path]) -> None:
     start = "<!-- SOLUTION-FILES:START -->"
