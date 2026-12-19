@@ -2,33 +2,35 @@
 
 # Swap Two Numbers
 
-**AlgoMaster · Easy**
-
-Not available · [AlgoMaster page](https://algomaster.io/learn/dsa/swap-two-numbers)
+[![AlgoMaster](https://img.shields.io/badge/AlgoMaster-Course%20problem-2563eb?style=for-the-badge)](https://algomaster.io/learn/dsa/swap-two-numbers)
 
 </div>
 
-> Problem folder organised using the official AlgoMaster curriculum chapter.
-
-## 🧭 Curriculum metadata
-
-| Field | Value |
-|---|---|
-| **Platform** | AlgoMaster |
-| **Platform problem ID** | `swap-two-numbers` |
-| **Canonical problem ID** | `swap-two-numbers` |
-| **Difficulty** | Easy |
-| **Main topic** | Beginner On-Ramp |
-| **Phase** | Phase 0.5: Programming Basics |
-| **Category** | Variables, I/O and Operators |
-| **Curriculum pattern** | Variables, I/O and Operators |
-| **Classification status** | Verified from course outline |
-| **AlgoMaster page** | [Open problem](https://algomaster.io/learn/dsa/swap-two-numbers) |
-| **Original problem** | Not available |
-
 ## 📝 Problem statement
 
-See the official [AlgoMaster problem statement](https://algomaster.io/learn/dsa/swap-two-numbers).
+Given two integers `a` and `b`, return a new array containing the values in swapped order.
+
+### Example 1
+
+**Input:** `a = 5, b = 7`
+
+**Output:** `[7, 5]`
+
+## ⚙️ Constraints
+
+- `-2^31 <= a, b <= 2^31 - 1`
+- Values may be negative, zero, or equal.
+
+## 💻 Accepted solution
+
+**Python**
+
+```python
+class Solution:
+    def swap(self, a: int, b: int) -> list[int]:
+        a, b = b, a
+        return [a, b]
+```
 
 ## 📂 Solution files
 
@@ -36,6 +38,20 @@ See the official [AlgoMaster problem statement](https://algomaster.io/learn/dsa/
 - [`solution.py`](./solution.py)
 <!-- SOLUTION-FILES:END -->
 
----
+<details>
+<summary>📋 Problem and submission metadata</summary>
 
-*Organised by the coding-solutions repository migration script.*
+| Field | Value |
+|---|---|
+| **Platform** | AlgoMaster |
+| **Difficulty** | Easy |
+| **Main topic** | Beginner On-Ramp |
+| **Phase** | Phase 0.5: Programming Basics |
+| **Category** | Variables, I/O and Operators |
+| **Language** | Python |
+| **Verdict** | Accepted |
+
+</details>
+
+---
+[AlgoMaster page](https://algomaster.io/learn/dsa/swap-two-numbers)
