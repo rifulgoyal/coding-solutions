@@ -1,0 +1,20 @@
+{
+  "source": "Replace this empty template with the JSON downloaded by the AlgoMaster curriculum extractor.",
+  "schemaVersion": 1,
+  "extractedAt": null,
+  "stats": {
+    "mainTopicCount": 0,
+    "practiceSectionCount": 0,
+    "problemCount": 0,
+    "uniqueProblemCount": 0
+  },
+  "chapters": [],
+  "problems": {},
+  "validation": {
+    "duplicateSlugs": [],
+    "collapsedPracticeSections": [],
+    "invalidProblemLinks": [],
+    "problemsWithoutSubtopic": [],
+    "unknownDifficulty": []
+  }
+}

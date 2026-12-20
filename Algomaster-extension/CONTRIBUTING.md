@@ -1,76 +1,33 @@
-# Contributing to LeetCommit
+# Contributing to Push-code-Solutions
 
-First off — thank you! Every contribution, big or small, makes LeetCommit better for thousands of developers. 🙏
+Thanks for helping improve this Chrome extension.
 
----
+## Development setup
 
-## 🐛 Found a Bug?
+1. Fork or clone [coding-solutions](https://github.com/rifulgoyal/coding-solutions).
+2. Open `Algomaster-extension/` in your editor.
+3. Visit `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked**.
+4. Select the `Algomaster-extension` folder.
+5. After editing code, use **Reload** on the extension card.
 
-1. Check [existing issues](https://github.com/Aditya24Kashyap/LeetCommit/issues) first — it may already be reported
-2. If not, [open a new issue](https://github.com/Aditya24Kashyap/LeetCommit/issues/new) with:
-   - What you expected to happen
-   - What actually happened
-   - Steps to reproduce
-   - Browser version and OS
+The extension uses plain JavaScript and Chrome Manifest V3. There is no build step.
 
----
+## Before opening a pull request
 
-## 💡 Want to Add a Feature?
-
-1. [Open an issue](https://github.com/Aditya24Kashyap/LeetCommit/issues/new) first to discuss it — saves everyone time
-2. Once approved, fork and build it
-3. Open a PR referencing the issue
-
----
-
-## 🔧 Development Setup
+Run the checks from `Algomaster-extension/`:
 
 ```bash
-# 1. Fork this repo on GitHub, then clone your fork
-git clone https://github.com/Aditya24Kashyap/LeetCommit.git
-cd LeetCommit
-
-# 2. Load in Chrome
-# Go to chrome://extensions/ → Developer Mode ON → Load unpacked → select this folder
-
-# 3. Make your changes in VS Code or any editor
-
-# 4. Reload the extension after changes
-# chrome://extensions/ → click the refresh icon on LeetCommit
+node tests/test-curriculum-parser.js
+node tests/test-background-stats.js
+node tests/test-background-sync.js
+node tests/test-submission-queue.js
+node tests/test-release-metadata.js
 ```
 
-No npm, no build step, no terminal commands needed. It's plain JavaScript.
+For curriculum-related changes, test with the extracted
+`data/algomaster-curriculum-extraction.json` file. Do not add problem-specific
+topic fallbacks or infer a topic from page text; the static curriculum map is
+the source of truth.
 
----
-
-## 📝 PR Guidelines
-
-- Keep PRs focused — one feature or fix per PR
-- Write clear commit messages: `fix: SHA conflict on duplicate push` not `fixed stuff`
-- Test on both Chrome and Brave before submitting
-- Update README.md if you add a new feature
-
----
-
-## 🎯 Good First Issues
-
-Looking for where to start? Check issues tagged [`good first issue`](https://github.com/Aditya24Kashyap/LeetCommit/issues?q=label%3A%22good+first+issue%22).
-
-Some ideas:
-- Add GeeksforGeeks support
-- Add Firefox manifest support
-- Improve topic extraction accuracy
-- Add more language extension mappings
-- Write better error messages
-
----
-
-## Code Style
-
-- Plain vanilla JavaScript — no frameworks, no build tools
-- Comment anything non-obvious
-- Keep functions small and named clearly
-
----
-
-Thanks again for contributing. You're helping every developer build a better GitHub portfolio. ⚡
+Keep changes focused, preserve existing GitHub sync behavior, and update the
+README when user-facing behavior changes.

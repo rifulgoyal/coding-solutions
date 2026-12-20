@@ -225,19 +225,20 @@ async function pushToGitHub(submission) {
 
 
 function getProblemFolder(submission) {
-  // The official course chapter is the only topic-level folder. Phase and the
-  // narrower curriculum pattern remain metadata in README.md.
   const mainTopic = String(submission.mainTopic || "").trim();
-  const topic = toSlug(mainTopic || "Uncategorized");
-  const classificationWarning = !mainTopic
-    ? "AlgoMaster's course chapter could not be detected. Saved under Uncategorized; check the problem README metadata."
-    : "";
-  const difficulty = ["Easy", "Medium", "Hard"].includes(submission.difficulty) ? submission.difficulty : "Unknown";
+  const subtopic = String(submission.subtopic || "").trim();
+  const topicFolder = toSlug(mainTopic || "Uncategorized");
+  const subtopicFolder = toSlug(subtopic || "General");
+  const isMapped = submission.classificationStatus === "mapped" && Boolean(mainTopic);
+  const classificationWarning = isMapped
+    ? ""
+    : "No static AlgoMaster curriculum mapping was found. Saved under Uncategorized/General; review the problem README metadata.";
   const problemTitle = String(submission.problemTitle || submission.problemId || "Unknown Problem").trim();
-  const problemSlug = toSlug(submission.problemSlug || submission.problemId || "").replace(/^dsa-/, "")
-    || toSlug(problemTitle) || "unknown-problem";
+  const problemSlug = toSlug(submission.problemSlug || submission.problemId || "")
+    .replace(/^dsa-/, "") || toSlug(problemTitle) || "unknown-problem";
+
   return {
-    folder: `AlgoMaster/${topic}/${difficulty}/${problemSlug}`,
+    folder: `AlgoMaster/${topicFolder}/${subtopicFolder}/${problemSlug}`,
     problemTitle,
     classificationWarning
   };
@@ -386,10 +387,9 @@ async function buildReadme(sub, token, repo, folder) {
     ["Canonical problem ID", sub.problemSlug || sub.problemId || toSlug(sub.problemTitle)],
     ["Difficulty", sub.difficulty || "Unknown"],
     ["Main topic", sub.mainTopic],
+    ["Subtopic", sub.subtopic || "General (no named subtopic)"],
     ["Phase", sub.phase],
-    ["Category", sub.category],
-    ["Curriculum pattern", sub.pattern || sub.category],
-    ["Classification status", sub.mainTopic ? "Detected" : "Needs review"],
+    ["Classification status", sub.classificationStatus === "mapped" ? "Mapped" : "Needs review"],
     ["Classification source", sub.classificationSource],
     ["Topics", (sub.topics || []).join(", ")],
     ["Company tags", (sub.companies || []).join(", ")],
