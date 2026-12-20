@@ -79,11 +79,10 @@ from math import sqrt
 | **Canonical problem ID** | `area-and-perimeter-of-shapes` |
 | **Difficulty** | Easy |
 | **Main topic** | Beginner On-Ramp |
+| **Subtopic** | Variables, I/O and Operators |
 | **Phase** | Phase 0.5: Programming Basics |
-| **Category** | Variables, I/O and Operators |
-| **Curriculum pattern** | Variables, I/O and Operators |
-| **Classification status** | Detected |
-| **Classification source** | course-navigation |
+| **Classification status** | Mapped |
+| **Classification source** | curriculum-json |
 | **Language** | Python |
 | **Verdict** | Accepted |
 | **Tests passed** | 43/43 |

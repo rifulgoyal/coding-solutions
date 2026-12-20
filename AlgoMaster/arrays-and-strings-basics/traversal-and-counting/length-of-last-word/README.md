@@ -74,8 +74,10 @@ class Solution:
 | **Canonical problem ID** | `length-of-last-word` |
 | **Difficulty** | Easy |
 | **Main topic** | Arrays and Strings Basics |
+| **Subtopic** | Traversal and Counting |
 | **Phase** | Phase 1: Array and String Patterns |
-| **Category** | Traversal and Counting |
+| **Classification status** | Mapped |
+| **Classification source** | curriculum-json |
 | **Original problem** | LeetCode #58 |
 | **Language** | Python |
 | **Verdict** | Accepted |
