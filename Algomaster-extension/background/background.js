@@ -272,18 +272,19 @@ async function createSubmissionCommit(token, repo, files, message) {
     if (!parentSha) throw new Error("GitHub did not return the selected branch head.");
 
     const parent = await request(`/git/commits/${parentSha}`);
-    const blobs = await Promise.all(files.map(async file => {
+    const blobs = [];
+    for (const file of files) {
       const blob = await request("/git/blobs", {
         method: "POST",
         body: JSON.stringify({ content: file.content, encoding: "utf-8" })
       });
-      return {
+      blobs.push({
         path: file.path,
         mode: "100644",
         type: "blob",
         sha: blob.sha
-      };
-    }));
+      });
+    }
 
     const tree = await request("/git/trees", {
       method: "POST",
