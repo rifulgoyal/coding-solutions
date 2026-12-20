@@ -31,25 +31,22 @@ Return the string `"Even"` if `n` is divisible by 2, and `"Odd"` otherwise.
 
 ## 💻 Accepted solution
 
-**java**
+**python**
 
-```java
-class Solution {
-    public String evenOrOdd(int n) {
-         if (n % 2 == 0){
-            return "Even";
-         }
-        else{
-            return "Odd";
-        }
-    }
-}
+```python
+class Solution:
+    def evenOrOdd(self, n: int) -> str:
+        if n % 2 == 0:
+            return "Even"
+        else:
+            return "Odd"
 ```
 
 ## 📂 Solution files
 
 <!-- SOLUTION-FILES:START -->
 - [`solution.java`](./solution.java)
+- [`solution.py`](./solution.py)
 <!-- SOLUTION-FILES:END -->
 
 <details>
@@ -67,12 +64,12 @@ class Solution {
 | **Classification status** | Mapped |
 | **Classification source** | curriculum-json |
 | **AlgoMaster page** | https://algomaster.io/learn/dsa/even-or-odd |
-| **Language** | java |
+| **Language** | python |
 | **Verdict** | Accepted |
-| **Tests passed** | 6/6 |
+| **Tests passed** | 47/47 |
 | **Failed tests** | 0 |
-| **Runtime** | 10.39 ms |
-| **Memory** | 20.86 MB |
+| **Runtime** | 0.44 ms |
+| **Memory** | 12.84 MB |
 | **Last synced** | 2026-12-20 |
 
 </details>
