@@ -85,7 +85,7 @@ class MigrationTests(unittest.TestCase):
         self.assertIn("| **Subtopic** | Traversal and Counting |", readme)
         self.assertIn("| **Phase** | Phase 1: Array and String Patterns |", readme)
         self.assertIn("| **Classification status** | Mapped |", readme)
-        self.assertIn("solution.py", readme)
+        self.assertIn("| **Classification source** | curriculum-json |", readme)
 
     def test_missing_subtopic_uses_general(self):
         self.make_legacy_problem("swap-two-numbers")
