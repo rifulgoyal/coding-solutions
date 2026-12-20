@@ -7,7 +7,7 @@ A collection of programming problem solutions, organized by platform and topic.
 <table>
 <tr>
 <td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-11-2563eb?style=for-the-badge" alt="Unique Problems: 11"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-11-7c3aed?style=for-the-badge" alt="Solution Files: 11"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-12-7c3aed?style=for-the-badge" alt="Solution Files: 12"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-2-ea580c?style=for-the-badge" alt="Current Streak: 2"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -47,7 +47,7 @@ Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **5** |
+| **Python** | **6** |
 
 ## 📁 Repository structure
 
