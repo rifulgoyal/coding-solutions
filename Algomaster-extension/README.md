@@ -1,8 +1,15 @@
 # Code-push
 
-**Extension version: `1.6.0`** · Chrome Manifest V3
+**Extension version: `1.7.0`** · Chrome Manifest V3
 
 Automatically sync accepted AlgoMaster DSA submissions to your GitHub coding-solutions repository.
+
+## What changed in v1.7.0
+
+- Uploads each accepted solution and its question README together in one atomic Git commit.
+- Uses GitHub's Git Data API and retries safely when the target branch changes during a submission.
+- Removes the extra `stats-trigger.json` commit; the repository dashboard workflow now runs on solution-file changes and commits only when the root README changes.
+- Keeps question README solution-file lists current, including the newly submitted language, in the same submission commit.
 
 ## What changed in v1.6.0
 
@@ -53,13 +60,13 @@ If a submitted slug is absent from the JSON, the solution is still synced to `Al
 3. Open `chrome://extensions` and enable **Developer mode**.
 4. Copy the updated extension files into the existing loaded folder. Keep the same folder path so Chrome retains the extension identity and stored GitHub settings.
 5. Click **Reload** on the existing extension card.
-6. Confirm the extension shows version **1.6.0 (static curriculum mapping and subtopic folders)**.
+6. Confirm the extension shows version **1.7.0 (atomic submission commits)**.
 
 If you load the extension from a new folder instead, Chrome may assign a different extension ID; you may need to reconnect GitHub and select the repository again.
 
 ## GitHub statistics
 
-The extension keeps per-problem difficulty metadata in each README and its local popup counters. The root repository dashboard is generated separately by `scripts/update_stats.py`. It reads the README's **Difficulty** and canonical problem ID fields, so the removal of difficulty folders does not remove difficulty counts.
+The extension keeps per-problem difficulty metadata in each README and its local popup counters. The root repository dashboard is generated separately by `scripts/update_stats.py` after solution files change. It scans the repository to recalculate statistics; it does not modify question-specific READMEs.
 
 ## Run the checks
 
