@@ -20,7 +20,7 @@ assert.deepEqual(manifest.web_accessible_resources[0].resources, [
 
 for (const size of ["16", "32", "48", "128"]) {
   const iconPath = manifest.icons[size];
-  assert.ok(iconPath, \`manifest should define the \${size}px icon\`);
-  assert.ok(fs.existsSync(path.join(root, iconPath)), \`missing \${size}px icon: \${iconPath}\`);
+  assert.ok(iconPath);
+  assert.ok(fs.existsSync(path.join(root, iconPath)));
 }
 console.log("Code-push release metadata: 15 checks passed.");

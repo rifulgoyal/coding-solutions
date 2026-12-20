@@ -54,8 +54,8 @@ class MigrationTests(unittest.TestCase):
         (problem / "README.md").write_text(
             f"# {problem_slug.replace('-', ' ').title()}\n\n"
             "| Field | Value |\n|---|---|\n"
-            f"| **Platform problem ID** | \`{problem_slug}\` |\n"
-            f"| **Canonical problem ID** | \`{problem_slug}\` |\n"
+            f"| **Platform problem ID** | `{problem_slug}` |\n"
+            f"| **Canonical problem ID** | `{problem_slug}` |\n"
             f"| **Difficulty** | {difficulty} |\n",
             encoding="utf-8",
         )
