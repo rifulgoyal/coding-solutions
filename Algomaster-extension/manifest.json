@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Push-code-Solutions (AM v1.6.0)",
+  "name": "Code-push",
   "version": "1.6.0",
-  "description": "Version 1.6.0: static AlgoMaster curriculum mapping and topic/subtopic folders.",
+  "description": "Automatically sync accepted AlgoMaster DSA solutions to GitHub.",
   "permissions": [
     "storage",
     "identity",
@@ -46,15 +46,15 @@
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "48": "icons/icon32.png",
+      "128": "icons/icon32.png"
     }
   },
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
+    "48": "icons/icon32.png",
+    "128": "icons/icon32.png"
   },
   "web_accessible_resources": [
     {
@@ -73,5 +73,5 @@
       "user"
     ]
   },
-  "version_name": "1.6.0 (static curriculum mapping and subtopic folders)"
+  "version_name": "1.6.0"
 }

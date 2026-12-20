@@ -1,3 +1,3 @@
-Push-code-Solutions (AM)
+Code-push
 Version: 1.6.0
 Manifest version: 3
