@@ -3,14 +3,40 @@ name: Update coding-solutions dashboard
 on:
   push:
     branches: [main, master]
-  schedule:
-    - cron: '15 0 * * *'
+    paths:
+      - '**/*.py'
+      - '**/*.js'
+      - '**/*.jsx'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.java'
+      - '**/*.c'
+      - '**/*.h'
+      - '**/*.cpp'
+      - '**/*.cc'
+      - '**/*.hpp'
+      - '**/*.cs'
+      - '**/*.go'
+      - '**/*.rs'
+      - '**/*.rb'
+      - '**/*.swift'
+      - '**/*.kt'
+      - '**/*.kts'
+      - '**/*.php'
+      - '**/*.scala'
+      - '**/*.dart'
+      - '**/*.r'
+      - '**/*.sql'
+      - '!Algomaster-extension/**'
+      - '!scripts/**'
+      - '!.github/**'
+      - '!**/README.md'
   workflow_dispatch:
 
 permissions:
   contents: write
 
-# Allow one dashboard run per branch at a time.
+# Serialize updates so concurrent platform submissions cannot overwrite each other.
 concurrency:
   group: coding-solutions-dashboard-${{ github.ref }}
   cancel-in-progress: false
@@ -29,23 +55,22 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Generate and commit the latest README
+      - name: Generate and commit the latest dashboard
         shell: bash
         run: |
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Refresh from the latest branch head before each generation attempt.
           for attempt in 1 2 3; do
             git fetch origin "+refs/heads/${GITHUB_REF_NAME}:refs/remotes/origin/${GITHUB_REF_NAME}"
             git reset --hard "origin/$GITHUB_REF_NAME"
 
             python scripts/update_stats.py
-            git add -A -- README.md ':(glob)**/README.md'
+            git add -- README.md
 
             if git diff --cached --quiet; then
-              echo "README files are already up to date."
+              echo "Dashboard is already up to date; no bot commit is needed."
               exit 0
             fi
 
@@ -57,5 +82,5 @@ jobs:
             echo "Push attempt $attempt failed; refreshing from the latest branch and retrying."
           done
 
-          echo "Could not publish the generated README after 3 attempts."
+          echo "Could not publish the generated dashboard after 3 attempts."
           exit 1

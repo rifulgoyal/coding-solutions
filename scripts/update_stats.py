@@ -2,7 +2,8 @@
 """Generate the complete coding-solutions README dashboard from repository contents."""
 
 from collections import Counter, defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -10,6 +11,7 @@ import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+INDIA_TIMEZONE = ZoneInfo("Asia/Kolkata")
 CODE_EXTENSIONS = {
     ".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".c", ".h", ".cpp",
     ".cc", ".hpp", ".cs", ".go", ".rs", ".rb", ".swift", ".kt", ".kts",
@@ -196,33 +198,6 @@ def problem_records(roots: list[Path]):
 
     return problems, platform_problem_keys, total_solutions, language_counts
 
-def update_problem_solution_lists(roots: list[Path]) -> None:
-    start = "<!-- SOLUTION-FILES:START -->"
-    end = "<!-- SOLUTION-FILES:END -->"
-    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
-
-    for platform_root in roots:
-        files = iter_solution_files(platform_root)
-        problem_dirs = {file.parent for file in files}
-        for problem_dir in problem_dirs:
-            readme = problem_dir / "README.md"
-            if not readme.is_file():
-                continue
-            current = readme.read_text(encoding="utf-8", errors="replace")
-            if not pattern.search(current):
-                continue
-            names = sorted(
-                (file.name for file in problem_dir.iterdir()
-                 if file.is_file() and file.suffix.lower() in CODE_EXTENSIONS),
-                key=lambda name: name.lower(),
-            )
-            links = "\n".join(f"- [`{name}`](./{name})" for name in names)
-            block = f"{start}\n{links or '- No solution files found.'}\n{end}"
-            updated = pattern.sub(lambda _: block, current)
-            if updated != current:
-                readme.write_text(updated, encoding="utf-8")
-
-
 def git_solution_dates() -> list[date]:
     roots = platform_roots()
     if not roots:
@@ -260,7 +235,7 @@ def solution_streak(dates: list[date] | None = None, today: date | None = None) 
     dates = git_solution_dates() if dates is None else dates
     if not dates:
         return 0
-    today = today or date.today()
+    today = today or datetime.now(INDIA_TIMEZONE).date()
     if dates[0] not in {today, today - timedelta(days=1)}:
         return 0
     streak = 1
@@ -301,7 +276,9 @@ def render_readme() -> str:
     lines = [
         '<h1 align="center">🧠 Coding Solutions</h1>',
         "",
-        "A collection of programming problem solutions, organized by platform and topic.",
+        "A growing archive of coding practice across platforms, with solutions grouped by platform and question.",
+        "",
+        "Each problem folder keeps its context in a README and its accepted implementations as separate source files. The dashboard below is recalculated from the repository files, so resubmissions and additional languages do not inflate unique-question counts.",
         "",
         "<div align=\"center\">",
         "",
@@ -319,9 +296,9 @@ def render_readme() -> str:
         "",
         "## 🚀 Code-push extension",
         "",
-        "Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository.",
+        "Code-push currently syncs accepted AlgoMaster submissions to this repository. Its solution file and question README are published together in one Git commit.",
         "",
-        "[Download Code-push v1.6.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.6.0/Code-push-v1.6.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)",
+        "[Download Code-push v1.7.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.7.0/Code-push-v1.7.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)",
         "",
         "---",
         "",
@@ -383,14 +360,13 @@ def render_readme() -> str:
         "",
         "<sub>One question counts once across platforms by `Canonical problem ID`, or by normalized title when no canonical ID is set. Every source file counts as one solution file; numbered alternative approaches count separately.</sub>",
         "",
-        f"<sub>Dashboard generated automatically on {date.today().isoformat()}.</sub>",
+        "<sub>Dashboard statistics are recalculated from the repository's solution files after a solution change.</sub>",
         "",
     ]
     return "\n".join(lines)
 
 
 def update_readme() -> None:
-    update_problem_solution_lists(platform_roots())
     generated = render_readme()
     readme = ROOT / "README.md"
     current = readme.read_text(encoding="utf-8", errors="replace") if readme.is_file() else ""
