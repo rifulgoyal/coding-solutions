@@ -87,7 +87,7 @@
       showToast("Accepted, but the problem title could not be read. Please refresh and try again.", "warning");
       return;
     }
-    console.info("[Push-code-Solutions] Submission metadata", {
+    console.info("[Code-push] Submission metadata", {
       problemId: submission.problemId,
       mainTopic: submission.mainTopic,
       classificationSource: submission.classificationSource
@@ -106,7 +106,7 @@
           showToast(`GitHub sync failed: ${response?.error || "Unknown error"}`, "error");
         }
       } catch (error) {
-        console.error("[Push-code-Solutions]", error);
+        console.error("[Code-push]", error);
         showToast(`Sync error: ${error.message}`, "error");
       } finally {
         pendingSubmissionKeys.delete(key);
@@ -319,7 +319,7 @@
       const problem = data.problems[problemSlug];
 
       if (!problem || !problem.mainTopic) {
-        console.warn("[Push-code-Solutions] Problem slug is not present in the static curriculum map.", {
+        console.warn("[Code-push] Problem slug is not present in the static curriculum map.", {
           problemSlug,
           title: getProblemTitle(),
           path: location.pathname
@@ -346,7 +346,7 @@
         subtopicSource: problem.subtopicSource || "sidebar-heading"
       };
     } catch (error) {
-      console.error("[Push-code-Solutions] Could not load static curriculum data.", error);
+      console.error("[Code-push] Could not load static curriculum data.", error);
       return {
         phase: "",
         mainTopic: "",
@@ -400,5 +400,5 @@
     };
   }
 
-  console.info("[Push-code-Solutions] AlgoMaster integration loaded. Waiting for accepted submissions.");
+  console.info("[Code-push] AlgoMaster integration loaded. Waiting for accepted submissions.");
 })();

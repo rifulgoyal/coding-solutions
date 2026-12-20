@@ -1,4 +1,4 @@
-# Push-code-Solutions (AM v1.6.0)
+# Code-push
 
 **Extension version: `1.6.0`** · Chrome Manifest V3
 

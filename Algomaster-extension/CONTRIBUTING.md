@@ -1,4 +1,4 @@
-# Contributing to Push-code-Solutions
+# Contributing to Code-push
 
 Thanks for helping improve this Chrome extension.
 
