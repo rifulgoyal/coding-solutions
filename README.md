@@ -6,8 +6,8 @@ A collection of programming problem solutions, organized by platform and topic.
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-11-2563eb?style=for-the-badge" alt="Unique Problems: 11"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-12-7c3aed?style=for-the-badge" alt="Solution Files: 12"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-12-2563eb?style=for-the-badge" alt="Unique Problems: 12"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-13-7c3aed?style=for-the-badge" alt="Solution Files: 13"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-2-ea580c?style=for-the-badge" alt="Current Streak: 2"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -28,18 +28,18 @@ Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **6** | `████████░░░░░░` **55%** |
-| 🟡 **Medium** | **5** | `██████░░░░░░░░` **45%** |
+| 🟢 **Easy** | **7** | `████████░░░░░░` **58%** |
+| 🟡 **Medium** | **5** | `██████░░░░░░░░` **42%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **11** | **100%** |
+| **Total** | **12** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **6** | `███████░░░░░░░` **50%** |
-| [**CodeChef**](./codechef/) | **5** | `██████░░░░░░░░` **42%** |
+| [**AlgoMaster**](./AlgoMaster/) | **7** | `████████░░░░░░` **54%** |
+| [**CodeChef**](./codechef/) | **5** | `█████░░░░░░░░░` **38%** |
 | [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **8%** |
 
 ## 💻 Solution files by language
@@ -47,7 +47,7 @@ Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **6** |
+| **Python** | **7** |
 
 ## 📁 Repository structure
 
