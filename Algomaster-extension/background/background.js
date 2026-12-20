@@ -191,32 +191,28 @@ async function pushToGitHub(submission) {
 
   const { folder, problemTitle, classificationWarning } = getProblemFolder(submission);
   const ext = languageExtension(submission.language);
-  const solutionPath = `${folder}/solution.${ext}`;
+  const solutionFileName = `solution.${ext}`;
+  const solutionPath = `${folder}/${solutionFileName}`;
   const readmePath = `${folder}/README.md`;
 
   try {
-    // Writes are sequential within one submission and queued globally across tabs.
-    const solutionResult = await upsertFile(
-      token, repo, solutionPath, buildSolutionFile(submission),
+    const solution = buildSolutionFile(submission);
+    const readme = await buildReadme(submission, token, repo, folder, solutionFileName);
+    const commit = await createSubmissionCommit(
+      token,
+      repo,
+      [
+        { path: solutionPath, content: solution },
+        { path: readmePath, content: readme }
+      ],
       `Update ${problemTitle} (${submission.language || ext})`
     );
-    const readme = await buildReadme(submission, token, repo, folder);
-    await upsertFile(token, repo, readmePath, readme, `Update ${problemTitle} README`);
+
     await updateStats(submission);
-
-    // The workflow listens for this final write, after solution.py and README.md.
-    let warning = classificationWarning;
-    try {
-      const trigger = JSON.stringify({ updatedAt: new Date().toISOString() }, null, 2) + "\n";
-      await upsertFile(token, repo, ".github/stats-trigger.json", trigger, "Refresh coding statistics");
-    } catch (error) {
-      warning = [warning, `Statistics refresh will run later: ${error.message}`].filter(Boolean).join(" ");
-    }
-
     return {
       success: true,
-      warning,
-      url: solutionResult?.content?.html_url || `https://github.com/${repo}/tree/main/${folder}`
+      warning: classificationWarning,
+      url: `https://github.com/${repo}/blob/${commit.branch}/${solutionPath}`
     };
   } catch (error) {
     return { error: error.message || "GitHub sync failed." };
@@ -244,50 +240,78 @@ function getProblemFolder(submission) {
   };
 }
 
-async function upsertFile(token, repo, path, content, message) {
+async function createSubmissionCommit(token, repo, files, message) {
   const headers = {
     Authorization: `token ${token}`,
     "User-Agent": "Code-push",
     "Content-Type": "application/json"
   };
-  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-  const endpoint = `${GITHUB_API}/repos/${repo}/contents/${encodedPath}`;
 
-  // A different GitHub client can still update the branch between our GET and
-  // PUT. Re-read the SHA and retry only genuine content/branch conflicts.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    let sha = null;
-    const check = await fetch(endpoint, { headers });
-    if (check.ok) {
-      const existing = await check.json();
-      sha = existing.sha;
-      if (!sha) throw new Error(`GitHub did not return a file SHA for ${path}.`);
-    } else if (check.status !== 404) {
-      const detail = await check.json().catch(() => ({}));
-      throw new Error(detail.message || `Could not check ${path} (HTTP ${check.status}).`);
-    }
-
-    const body = {
-      message,
-      content: btoa(unescape(encodeURIComponent(content))),
-      ...(sha && { sha })
-    };
-    const response = await fetch(endpoint, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify(body)
+  async function request(path, options = {}) {
+    const response = await fetch(`${GITHUB_API}/repos/${repo}${path}`, {
+      ...options,
+      headers
     });
-    if (response.ok) return response.json();
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(data.message || `GitHub API request failed (HTTP ${response.status}).`);
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  }
 
-    const error = await response.json().catch(() => ({}));
+  const repository = await request("");
+  const branch = repository.default_branch || "main";
+
+  // Build from the latest branch head. If another client pushes before the
+  // ref update, retry against that newer head instead of overwriting it.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ref = await request(`/git/ref/heads/${branch}`);
+    const parentSha = ref.object?.sha;
+    if (!parentSha) throw new Error("GitHub did not return the selected branch head.");
+
+    const parent = await request(`/git/commits/${parentSha}`);
+    const blobs = await Promise.all(files.map(async file => {
+      const blob = await request("/git/blobs", {
+        method: "POST",
+        body: JSON.stringify({ content: file.content, encoding: "utf-8" })
+      });
+      return {
+        path: file.path,
+        mode: "100644",
+        type: "blob",
+        sha: blob.sha
+      };
+    }));
+
+    const tree = await request("/git/trees", {
+      method: "POST",
+      body: JSON.stringify({ base_tree: parent.tree.sha, tree: blobs })
+    });
+    const commit = await request("/git/commits", {
+      method: "POST",
+      body: JSON.stringify({ message, tree: tree.sha, parents: [parentSha] })
+    });
+
+    const response = await fetch(`${GITHUB_API}/repos/${repo}/git/refs/heads/${branch}`, {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify({ sha: commit.sha, force: false })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.ok) return { sha: commit.sha, branch };
+
     const conflict = response.status === 409
-      || (response.status === 422 && /sha|already exists|does not match/i.test(error.message || ""));
+      || (response.status === 422 && /not a fast.forward|reference update failed|out of date/i.test(result.message || ""));
     if (!conflict || attempt === 2) {
-      throw new Error(error.message || `Failed to push ${path} (HTTP ${response.status}).`);
+      throw new Error(result.message || `Could not update the ${branch} branch (HTTP ${response.status}).`);
     }
   }
-  throw new Error(`Could not update ${path} after repeated GitHub conflicts.`);
+
+  throw new Error("Could not publish the submission after repeated branch updates.");
 }
+
 
 // ── Stats Tracking ──────────────────────────────────────────────────────────
 
@@ -350,9 +374,13 @@ function markdownCell(value) {
   return String(value ?? "Not available").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ").trim() || "Not available";
 }
 
-async function buildReadme(sub, token, repo, folder) {
+async function buildReadme(sub, token, repo, folder, submittedSolutionFile) {
   const date = new Date(sub.timestamp || Date.now()).toISOString().slice(0, 10);
   const solutionFiles = await listSolutionFiles(token, repo, folder);
+  if (submittedSolutionFile && !solutionFiles.includes(submittedSolutionFile)) {
+    solutionFiles.push(submittedSolutionFile);
+    solutionFiles.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }
   const description = String(sub.description || "").trim()
     || "The problem statement could not be extracted. Use the AlgoMaster page for the full statement.";
   const title = markdownCell(sub.problemTitle || "Untitled problem");
@@ -527,6 +555,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 if (globalThis.__PCS_TEST_MODE__) {
   globalThis.__PCS_TEST_HOOKS__ = {
     updateStats, getStats, buildSolutionFile, getProblemFolder,
-    languageExtension, toSlug, upsertFile, enqueueGitHubPush
+    languageExtension, toSlug, createSubmissionCommit, buildReadme, listSolutionFiles, enqueueGitHubPush
   };
 }
