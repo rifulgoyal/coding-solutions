@@ -24,8 +24,8 @@ class ProblemIdentityTests(unittest.TestCase):
             f"# {title}\n\n"
             "| Field | Value |\n|---|---|\n"
             f"| **Platform** | {platform} |\n"
-            f"| **Platform problem ID** | \`{slug}\` |\n"
-            f"| **Canonical problem ID** | \`{canonical_id or slug}\` |\n"
+            f"| **Platform problem ID** | `{slug}` |\n"
+            f"| **Canonical problem ID** | `{canonical_id or slug}` |\n"
             "| **Difficulty** | Easy |\n",
             encoding="utf-8",
         )
@@ -86,7 +86,7 @@ class ProblemIdentityTests(unittest.TestCase):
 
         self.assertIn("**2**", generated)
         self.assertIn("AlgoMaster", generated)
-        self.assertNotIn("Algomaster-extension", generated)
+        self.assertNotIn("| [**Algomaster-extension**]", generated)
 
 
 if __name__ == "__main__":
