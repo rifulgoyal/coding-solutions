@@ -17,15 +17,15 @@ class ProblemIdentityTests(unittest.TestCase):
         self.root_patch.stop()
         self.temp.cleanup()
 
-    def make_problem(self, title, slug, with_solution=True):
-        folder = self.root / "AlgoMaster" / "Arrays and Strings Basics" / "Easy" / slug
+    def make_problem(self, title, slug, with_solution=True, platform="AlgoMaster", canonical_id=None):
+        folder = self.root / platform / "Arrays and Strings Basics" / "Easy" / slug
         folder.mkdir(parents=True)
         (folder / "README.md").write_text(
             f"# {title}\n\n"
             "| Field | Value |\n|---|---|\n"
-            "| **Platform** | AlgoMaster |\n"
-            f"| **Platform problem ID** | `{slug}` |\n"
-            f"| **Canonical problem ID** | `{slug}` |\n"
+            f"| **Platform** | {platform} |\n"
+            f"| **Platform problem ID** | \`{slug}\` |\n"
+            f"| **Canonical problem ID** | \`{canonical_id or slug}\` |\n"
             "| **Difficulty** | Easy |\n",
             encoding="utf-8",
         )
@@ -51,6 +51,33 @@ class ProblemIdentityTests(unittest.TestCase):
         self.assertEqual(total, 1)
         self.assertEqual(languages["Python"], 1)
         self.assertEqual([root.name for root in roots], ["AlgoMaster"])
+
+    def test_canonical_id_deduplicates_different_titles_across_platforms(self):
+        self.make_problem(
+            "Max Consecutive Ones",
+            "max-consecutive-ones",
+            platform="AlgoMaster",
+            canonical_id="shared-problem-id",
+        )
+        self.make_problem(
+            "Binary Array Maximum",
+            "binary-array-maximum",
+            platform="LeetCode",
+            canonical_id="shared-problem-id",
+        )
+
+        roots = stats.platform_roots()
+        problems, platform_keys, total, _ = stats.problem_records(roots)
+
+        self.assertEqual(set(problems), {"shared-problem-id"})
+        self.assertEqual(len(platform_keys), 2)
+        self.assertEqual(total, 2)
+
+    def test_dashboard_includes_code_push_release_link(self):
+        generated = stats.render_readme()
+        self.assertIn("Code-push", generated)
+        self.assertIn("https://github.com/rifulgoyal/coding-solutions/releases/download/v1.6.0/Code-push-v1.6.0.zip", generated)
+        self.assertIn("./Algomaster-extension/", generated)
 
     def test_dashboard_uses_problem_titles_not_curriculum_category(self):
         self.make_problem("Max Consecutive Ones", "max-consecutive-ones")

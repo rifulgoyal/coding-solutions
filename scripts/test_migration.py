@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,59 +15,106 @@ class MigrationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.source_root = self.root / "AlgoMaster" / "other"
-        self.problem = self.source_root / "Easy" / "max-consecutive-ones"
-        self.problem.mkdir(parents=True)
-        (self.problem / "solution.py").write_text("print('only code')\n", encoding="utf-8")
-        (self.problem / "README.md").write_text("Old messy README\n", encoding="utf-8")
-        self.root_patch = patch.object(migration, "ROOT", self.root)
-        self.source_patch = patch.object(migration, "SOURCE_ROOT", self.source_root)
-        self.root_patch.start()
-        self.source_patch.start()
+        self.algo_root = self.root / "AlgoMaster"
+        self.curriculum_file = self.root / "curriculum.json"
+        self.curriculum_file.write_text(
+            json.dumps({
+                "problems": {
+                    "max-consecutive-ones": {
+                        "phase": "Phase 1: Array and String Patterns",
+                        "mainTopic": "Arrays and Strings Basics",
+                        "subtopic": "Traversal and Counting",
+                    },
+                    "swap-two-numbers": {
+                        "phase": "Phase 1: Array and String Patterns",
+                        "mainTopic": "Beginner On-Ramp",
+                        "subtopic": None,
+                    },
+                }
+            }),
+            encoding="utf-8",
+        )
+        self.patches = [
+            patch.object(migration, "ROOT", self.root),
+            patch.object(migration, "ALGOMASTER_ROOT", self.algo_root),
+            patch.object(migration, "CURRICULUM_FILE", self.curriculum_file),
+        ]
+        for item in self.patches:
+            item.start()
 
     def tearDown(self):
-        self.source_patch.stop()
-        self.root_patch.stop()
+        for item in reversed(self.patches):
+            item.stop()
         self.temp.cleanup()
 
-    def test_all_known_curriculum_paths_are_exact(self):
-        arrays = migration.MAPPINGS["max-consecutive-ones"]
-        length = migration.MAPPINGS["length-of-last-word"]
-        beginner = migration.MAPPINGS["swap-two-numbers"]
-        self.assertEqual(arrays["main_topic"], "Arrays and Strings Basics")
-        self.assertEqual(length["main_topic"], "Arrays and Strings Basics")
-        self.assertEqual(arrays["pattern"], "Traversal and Counting")
-        self.assertEqual(length["pattern"], "Traversal and Counting")
-        self.assertEqual(beginner["main_topic"], "Beginner On-Ramp")
-        self.assertEqual(beginner["pattern"], "Variables, I/O and Operators")
+    def make_legacy_problem(self, problem_slug, difficulty="Easy"):
+        problem = self.algo_root / "legacy-topic" / difficulty / problem_slug
+        problem.mkdir(parents=True)
+        (problem / "solution.py").write_text("print('only code')\n", encoding="utf-8")
+        (problem / "README.md").write_text(
+            f"# {problem_slug.replace('-', ' ').title()}\n\n"
+            "| Field | Value |\n|---|---|\n"
+            f"| **Platform problem ID** | \`{problem_slug}\` |\n"
+            f"| **Canonical problem ID** | \`{problem_slug}\` |\n"
+            f"| **Difficulty** | {difficulty} |\n",
+            encoding="utf-8",
+        )
+        return problem
+
+    def run_migration(self, *args):
+        with patch("sys.argv", ["migrate_algomaster_paths.py", *args]):
+            migration.main()
 
     def test_dry_run_does_not_move_files(self):
-        with patch("sys.argv", ["migrate_algomaster_paths.py"]):
-            migration.main()
-        self.assertTrue(self.problem.exists())
-        self.assertFalse((self.root / "AlgoMaster" / "arrays-and-strings-basics").exists())
+        source = self.make_legacy_problem("max-consecutive-ones")
+        self.run_migration()
+        destination = self.algo_root / "arrays-and-strings-basics" / "traversal-and-counting" / "max-consecutive-ones"
+        self.assertTrue(source.exists())
+        self.assertFalse(destination.exists())
 
-    def test_apply_moves_to_official_chapter_and_rebuilds_readme(self):
-        with patch("sys.argv", ["migrate_algomaster_paths.py", "--apply"]):
-            migration.main()
-        destination = self.root / "AlgoMaster" / "arrays-and-strings-basics" / "Easy" / "max-consecutive-ones"
-        self.assertTrue((destination / "solution.py").is_file())
+    def test_apply_uses_curriculum_json_and_preserves_solution(self):
+        source = self.make_legacy_problem("max-consecutive-ones")
+        self.run_migration("--apply")
+        destination = self.algo_root / "arrays-and-strings-basics" / "traversal-and-counting" / "max-consecutive-ones"
+
+        self.assertFalse(source.exists())
         self.assertEqual((destination / "solution.py").read_text(encoding="utf-8"), "print('only code')\n")
         readme = (destination / "README.md").read_text(encoding="utf-8")
-        self.assertIn("Arrays and Strings Basics", readme)
-        self.assertIn("Phase 1: Array and String Patterns", readme)
-        self.assertIn("Traversal and Counting", readme)
+        self.assertIn("| **Difficulty** | Easy |", readme)
+        self.assertIn("| **Main topic** | Arrays and Strings Basics |", readme)
+        self.assertIn("| **Subtopic** | Traversal and Counting |", readme)
+        self.assertIn("| **Phase** | Phase 1: Array and String Patterns |", readme)
+        self.assertIn("| **Classification status** | Mapped |", readme)
         self.assertIn("solution.py", readme)
-        self.assertFalse(self.problem.exists())
 
-    def test_destination_conflict_does_not_overwrite(self):
-        destination = self.root / "AlgoMaster" / "arrays-and-strings-basics" / "Easy" / "max-consecutive-ones"
+    def test_missing_subtopic_uses_general(self):
+        self.make_legacy_problem("swap-two-numbers")
+        self.run_migration("--apply")
+        destination = self.algo_root / "beginner-on-ramp" / "general" / "swap-two-numbers"
+        readme = (destination / "README.md").read_text(encoding="utf-8")
+        self.assertIn("| **Subtopic** | General (no named subtopic) |", readme)
+        self.assertIn("| **Classification status** | Mapped |", readme)
+
+    def test_unknown_slug_is_uncategorized_and_needs_review(self):
+        self.make_legacy_problem("unknown-problem")
+        self.run_migration("--apply")
+        destination = self.algo_root / "uncategorized" / "general" / "unknown-problem"
+        readme = (destination / "README.md").read_text(encoding="utf-8")
+        self.assertIn("| **Main topic** | Uncategorized |", readme)
+        self.assertIn("| **Subtopic** | General (needs review) |", readme)
+        self.assertIn("| **Classification status** | Needs review |", readme)
+        self.assertIn("| **Classification source** | unmapped |", readme)
+
+    def test_destination_conflict_does_not_overwrite_or_move_source(self):
+        source = self.make_legacy_problem("max-consecutive-ones")
+        destination = self.algo_root / "arrays-and-strings-basics" / "traversal-and-counting" / "max-consecutive-ones"
         destination.mkdir(parents=True)
         (destination / "solution.py").write_text("keep me\n", encoding="utf-8")
-        with patch("sys.argv", ["migrate_algomaster_paths.py", "--apply"]):
-            migration.main()
+
+        self.run_migration("--apply")
+
+        self.assertTrue(source.exists())
         self.assertEqual((destination / "solution.py").read_text(encoding="utf-8"), "keep me\n")
-        self.assertTrue(self.problem.exists())
 
 
 if __name__ == "__main__":

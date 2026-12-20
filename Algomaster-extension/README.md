@@ -73,6 +73,10 @@ node tests/test-submission-queue.js
 node tests/test-release-metadata.js
 ```
 
+## License
+
+Code-push is released under the MIT License. See [LICENSE](./LICENSE).
+
 ## Scope
 
 - Only AlgoMaster DSA pages under `/learn/dsa/` are monitored.

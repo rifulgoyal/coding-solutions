@@ -16,6 +16,12 @@ A collection of programming problem solutions, organized by platform and topic.
 
 </div>
 
+## 🚀 Code-push extension
+
+Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository.
+
+[Download Code-push v1.6.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.6.0/Code-push-v1.6.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)
+
 ---
 
 ## 📊 Progress by difficulty
