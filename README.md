@@ -1,4 +1,4 @@
-# Coding Solutions
+<h1 align="center">🧠 Coding Solutions</h1>
 
 A collection of programming problem solutions, organized by platform and topic.
 

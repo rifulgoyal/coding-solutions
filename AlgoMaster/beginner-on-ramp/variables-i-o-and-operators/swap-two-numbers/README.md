@@ -48,8 +48,10 @@ class Solution:
 | **Canonical problem ID** | `swap-two-numbers` |
 | **Difficulty** | Easy |
 | **Main topic** | Beginner On-Ramp |
+| **Subtopic** | Variables, I/O and Operators |
 | **Phase** | Phase 0.5: Programming Basics |
-| **Category** | Variables, I/O and Operators |
+| **Classification status** | Mapped |
+| **Classification source** | curriculum-json |
 | **Language** | Python |
 | **Verdict** | Accepted |
 

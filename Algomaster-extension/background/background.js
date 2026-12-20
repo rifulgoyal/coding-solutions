@@ -1,5 +1,5 @@
 // ==========================================
-// Push-code-Solutions - Background Service Worker
+// Code-push - Background Service Worker
 // Handles GitHub OAuth & API communication
 // ==========================================
 
@@ -106,7 +106,7 @@ async function authorizeGitHub() {
 async function savePersonalAccessToken(token) {
   try {
     const userRes = await fetch(`${GITHUB_API}/user`, {
-      headers: { Authorization: `token ${token}`, "User-Agent": "Push-code-Solutions" }
+      headers: { Authorization: `token ${token}`, "User-Agent": "Code-push" }
     });
     if (!userRes.ok) throw new Error("Invalid token");
     const user = await userRes.json();
@@ -124,7 +124,7 @@ async function savePersonalAccessToken(token) {
 
 async function saveToken(token) {
   const userRes = await fetch(`${GITHUB_API}/user`, {
-    headers: { Authorization: `token ${token}`, "User-Agent": "Push-code-Solutions" }
+    headers: { Authorization: `token ${token}`, "User-Agent": "Code-push" }
   });
   const user = await userRes.json();
   await chrome.storage.local.set({
@@ -151,7 +151,7 @@ async function listRepos(token) {
   while (true) {
     const res = await fetch(
       `${GITHUB_API}/user/repos?per_page=100&page=${page}&sort=updated&type=all`,
-      { headers: { Authorization: `token ${token}`, "User-Agent": "Push-code-Solutions" } }
+      { headers: { Authorization: `token ${token}`, "User-Agent": "Code-push" } }
     );
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) break;
@@ -167,12 +167,12 @@ async function createRepo(token, repoName, isPrivate = true) {
     method: "POST",
     headers: {
       Authorization: `token ${token}`,
-      "User-Agent": "Push-code-Solutions",
+      "User-Agent": "Code-push",
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
       name: repoName,
-      description: "My AlgoMaster DSA solutions - auto-synced by Push-code-Solutions 🚀",
+      description: "My AlgoMaster DSA solutions - auto-synced by Code-push 🚀",
       private: isPrivate,
       auto_init: true
     })
@@ -225,19 +225,20 @@ async function pushToGitHub(submission) {
 
 
 function getProblemFolder(submission) {
-  // The official course chapter is the only topic-level folder. Phase and the
-  // narrower curriculum pattern remain metadata in README.md.
   const mainTopic = String(submission.mainTopic || "").trim();
-  const topic = toSlug(mainTopic || "Uncategorized");
-  const classificationWarning = !mainTopic
-    ? "AlgoMaster's course chapter could not be detected. Saved under Uncategorized; check the problem README metadata."
-    : "";
-  const difficulty = ["Easy", "Medium", "Hard"].includes(submission.difficulty) ? submission.difficulty : "Unknown";
+  const subtopic = String(submission.subtopic || "").trim();
+  const topicFolder = toSlug(mainTopic || "Uncategorized");
+  const subtopicFolder = toSlug(subtopic || "General");
+  const isMapped = submission.classificationStatus === "mapped" && Boolean(mainTopic);
+  const classificationWarning = isMapped
+    ? ""
+    : "No static AlgoMaster curriculum mapping was found. Saved under Uncategorized/General; review the problem README metadata.";
   const problemTitle = String(submission.problemTitle || submission.problemId || "Unknown Problem").trim();
-  const problemSlug = toSlug(submission.problemSlug || submission.problemId || "").replace(/^dsa-/, "")
-    || toSlug(problemTitle) || "unknown-problem";
+  const problemSlug = toSlug(submission.problemSlug || submission.problemId || "")
+    .replace(/^dsa-/, "") || toSlug(problemTitle) || "unknown-problem";
+
   return {
-    folder: `AlgoMaster/${topic}/${difficulty}/${problemSlug}`,
+    folder: `AlgoMaster/${topicFolder}/${subtopicFolder}/${problemSlug}`,
     problemTitle,
     classificationWarning
   };
@@ -246,7 +247,7 @@ function getProblemFolder(submission) {
 async function upsertFile(token, repo, path, content, message) {
   const headers = {
     Authorization: `token ${token}`,
-    "User-Agent": "Push-code-Solutions",
+    "User-Agent": "Code-push",
     "Content-Type": "application/json"
   };
   const encodedPath = path.split("/").map(encodeURIComponent).join("/");
@@ -386,10 +387,9 @@ async function buildReadme(sub, token, repo, folder) {
     ["Canonical problem ID", sub.problemSlug || sub.problemId || toSlug(sub.problemTitle)],
     ["Difficulty", sub.difficulty || "Unknown"],
     ["Main topic", sub.mainTopic],
+    ["Subtopic", sub.subtopic || "General (no named subtopic)"],
     ["Phase", sub.phase],
-    ["Category", sub.category],
-    ["Curriculum pattern", sub.pattern || sub.category],
-    ["Classification status", sub.mainTopic ? "Detected" : "Needs review"],
+    ["Classification status", sub.classificationStatus === "mapped" ? "Mapped" : "Needs review"],
     ["Classification source", sub.classificationSource],
     ["Topics", (sub.topics || []).join(", ")],
     ["Company tags", (sub.companies || []).join(", ")],
@@ -442,14 +442,14 @@ ${metadata}
 </details>
 
 ---
-*Automatically synced by Push-code-Solutions.*
+*Automatically synced by Code-push.*
 `;
 }
 
 async function listSolutionFiles(token, repo, folder) {
   const path = folder.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(`${GITHUB_API}/repos/${repo}/contents/${path}`, {
-    headers: { Authorization: `token ${token}`, "User-Agent": "Push-code-Solutions" }
+    headers: { Authorization: `token ${token}`, "User-Agent": "Code-push" }
   });
   if (!response.ok) return [];
   const files = await response.json();

@@ -43,8 +43,10 @@ No solution source file is currently stored in this problem folder, so no submit
 | **Canonical problem ID** | `max-consecutive-ones` |
 | **Difficulty** | Easy |
 | **Main topic** | Arrays and Strings Basics |
+| **Subtopic** | Traversal and Counting |
 | **Phase** | Phase 1: Array and String Patterns |
-| **Category** | Traversal and Counting |
+| **Classification status** | Mapped |
+| **Classification source** | curriculum-json |
 | **Original problem** | LeetCode #485 |
 
 </details>
