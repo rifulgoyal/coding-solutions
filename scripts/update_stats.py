@@ -137,8 +137,9 @@ def flat_directory_groups(files: list[Path], platform_root: Path, directory: Pat
 def problem_records(roots: list[Path]):
     """Return unique questions, per-platform questions, file and language totals.
 
-    Question identity comes from the problem title (or its own platform ID as a
-    fallback), never from curriculum topic/category metadata.
+    Question identity comes from the canonical problem ID when available,
+    otherwise the normalized title, with the platform problem ID as a fallback.
+    Curriculum topic/category metadata is never used as an identity.
     """
     problems = {}
     platform_problem_keys = set()
@@ -175,7 +176,7 @@ def problem_records(roots: list[Path]):
             for title, grouped_files, path_difficulty in candidates:
                 # Never use Main topic, Category, or Curriculum pattern as an ID.
                 # Those fields describe groups containing many different questions.
-                identity = slug(title) or slug(metadata.get("problem_id", "")) or slug(problem_dir.name)
+                identity = slug(metadata.get("canonical_id", "")) or slug(title) or slug(metadata.get("problem_id", "")) or slug(problem_dir.name)
                 if not identity:
                     continue
                 difficulty = (metadata.get("difficulty") or path_difficulty or "Unknown").title()
@@ -315,6 +316,12 @@ def render_readme() -> str:
         f"<sub>📅 Last solution update: **{last_update}**</sub>",
         "",
         "</div>",
+        "",
+        "## 🚀 Code-push extension",
+        "",
+        "Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository.",
+        "",
+        "[Download Code-push v1.6.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.6.0/Code-push-v1.6.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)",
         "",
         "---",
         "",
