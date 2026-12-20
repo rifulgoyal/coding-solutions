@@ -27,10 +27,11 @@ on:
       - '**/*.dart'
       - '**/*.r'
       - '**/*.sql'
+      - '**/README.md'
       - '!Algomaster-extension/**'
       - '!scripts/**'
       - '!.github/**'
-      - '!**/README.md'
+      - '!README.md'
   workflow_dispatch:
 
 permissions:
