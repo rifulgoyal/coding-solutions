@@ -66,7 +66,7 @@ function makeContext(fetchImpl, storage = {}) {
       activeFetches--;
       return { ok: true, status: 200, json: async () => ({ sha: "existing-trigger-sha" }) };
     }
-    if (/^AlgoMaster\/[^/]+\/Easy\/problem-[ab]$/.test(pathName)) {
+    if (/^AlgoMaster\/[^/]+\/[^/]+\/problem-[ab]$/.test(pathName)) {
       activeFetches--;
       return { ok: true, status: 200, json: async () => [{ type: "file", name: "solution.py" }] };
     }
@@ -78,6 +78,8 @@ function makeContext(fetchImpl, storage = {}) {
     problemId: name,
     problemTitle: name.replace("-", " ").toUpperCase(),
     mainTopic: "Arrays and Strings Basics",
+    subtopic: "Traversal and Counting",
+    classificationStatus: "mapped",
     difficulty: "Easy",
     language: "python",
     code: "print('ok')",

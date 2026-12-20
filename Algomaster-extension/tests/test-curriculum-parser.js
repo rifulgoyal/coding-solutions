@@ -1,123 +1,88 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const vm = require("node:vm");
 
-const source = fs.readFileSync(
-  require("node:path").join(__dirname, "../content/algomaster.js"),
-  "utf8"
-);
-const windowStub = {
-  __PCS_TEST_MODE__: true,
-  addEventListener() {},
+const source = fs.readFileSync(path.join(__dirname, "../content/algomaster.js"), "utf8");
+const curriculum = {
+  schemaVersion: 1,
+  problems: {
+    "max-consecutive-ones": {
+      phase: "Phase 1: Array and String Patterns",
+      mainTopic: "Arrays and Strings Basics",
+      subtopic: "Traversal and Counting",
+      difficulty: "Easy",
+      subtopicSource: "sidebar-heading"
+    },
+    "problem-without-subtopic": {
+      phase: "Phase 2: Linear Data Structures",
+      mainTopic: "Stacks",
+      subtopic: null,
+      difficulty: "Medium",
+      subtopicSource: "general-fallback"
+    }
+  }
+};
+
+let fetchCount = 0;
+const windowStub = { __PCS_TEST_MODE__: true, addEventListener() {} };
+const documentStub = {
+  body: { innerText: "Hard" },
+  querySelector(selector) {
+    if (selector === "main header") return { innerText: "Medium" };
+    return null;
+  },
+  querySelectorAll() { return []; }
 };
 const context = {
   window: windowStub,
-  document: { querySelectorAll: () => [], querySelector: () => null, title: "" },
-  location: { origin: "https://algomaster.io", pathname: "/learn/dsa/max-consecutive-ones" },
-  console,
+  document: documentStub,
+  location: {
+    origin: "https://algomaster.io",
+    pathname: "/learn/dsa/max-consecutive-ones"
+  },
+  chrome: { runtime: { getURL: file => "chrome-extension://test/" + file } },
+  fetch: async url => {
+    fetchCount++;
+    assert.equal(url, "chrome-extension://test/data/algomaster-curriculum-extraction.json");
+    return { ok: true, status: 200, json: async () => curriculum };
+  },
+  console: { info() {}, warn() {}, error() {} },
   URL,
   setTimeout,
-  chrome: {},
+  Promise
 };
+
 vm.runInNewContext(source, context);
-const { parseCurriculumLines: parse, getCurriculumMetadata, getProblemTitle } = windowStub.__PCS_TEST_HOOKS__;
+const { getCurriculumMetadata, loadCurriculumData } = windowStub.__PCS_TEST_HOOKS__;
 
-const phaseOneLines = [
-  "Data Structures and Algorithms",
-  "Phase 0: Start Here",
-  "01.Introduction to DSA 0/3",
-  "Phase 0.5: Programming Basics",
-  "05.Beginner On-Ramp Optional 0/65",
-  "Phase 1: Array and String Patterns",
-  "06.Arrays and Strings Basics 0/2",
-  "Introduction to Arrays",
-  "Practice Problems 0/23",
-  "Traversal and Counting",
-  "Max Consecutive Ones",
-  "Length of Last Word",
-];
+(async () => {
+  const mapped = await getCurriculumMetadata("max-consecutive-ones");
+  assert.equal(mapped.classificationStatus, "mapped");
+  assert.equal(mapped.classificationSource, "curriculum-json");
+  assert.equal(mapped.phase, "Phase 1: Array and String Patterns");
+  assert.equal(mapped.mainTopic, "Arrays and Strings Basics");
+  assert.equal(mapped.subtopic, "Traversal and Counting");
+  assert.equal(mapped.difficulty, "Easy");
 
-assert.deepEqual(
-  JSON.parse(JSON.stringify(parse(phaseOneLines, "Max Consecutive Ones", ["Max Consecutive Ones", "Length of Last Word"]))),
-  {
-    phase: "Phase 1: Array and String Patterns",
-    mainTopic: "Arrays and Strings Basics",
-    category: "Traversal and Counting",
-    pattern: "Traversal and Counting",
-  }
-);
+  const noSubtopic = await getCurriculumMetadata("problem-without-subtopic");
+  assert.equal(noSubtopic.classificationStatus, "mapped");
+  assert.equal(noSubtopic.mainTopic, "Stacks");
+  assert.equal(noSubtopic.subtopic, "");
+  assert.equal(noSubtopic.difficulty, "Medium");
+  assert.equal(noSubtopic.subtopicSource, "general-fallback");
 
-assert.deepEqual(
-  JSON.parse(JSON.stringify(parse(phaseOneLines, "Length of Last Word", ["Max Consecutive Ones", "Length of Last Word"]))),
-  {
-    phase: "Phase 1: Array and String Patterns",
-    mainTopic: "Arrays and Strings Basics",
-    category: "Traversal and Counting",
-    pattern: "Traversal and Counting",
-  }
-);
+  const unknown = await getCurriculumMetadata("not-in-curriculum");
+  assert.equal(unknown.classificationStatus, "needs-review");
+  assert.equal(unknown.classificationSource, "unmapped");
+  assert.equal(unknown.mainTopic, "");
+  assert.equal(unknown.subtopic, "");
 
-const beginnerLines = [
-  "Phase 0: Start Here",
-  "03.Must-Know Topics 0/3",
-  "Phase 0.5: Programming Basics",
-  "05.Beginner On-Ramp Optional 0/65",
-  "Practice Problems 0/65",
-  "Variables, I/O and Operators",
-  "Swap Two Numbers",
-  "Conditionals",
-  "Even or Odd",
-];
-
-assert.deepEqual(
-  JSON.parse(JSON.stringify(parse(beginnerLines, "Swap Two Numbers", ["Swap Two Numbers", "Even or Odd"]))),
-  {
-    phase: "Phase 0.5: Programming Basics",
-    mainTopic: "Beginner On-Ramp",
-    category: "Variables, I/O and Operators",
-    pattern: "Variables, I/O and Operators",
-  }
-);
-
-assert.deepEqual(JSON.parse(JSON.stringify(parse(phaseOneLines, "Problem Not In Navigation", ["Max Consecutive Ones", "Length of Last Word"]))), {});
-// Reconfirm that a sibling problem title cannot leak into the category field.
-const lengthMeta = parse(
-  phaseOneLines,
-  "Length of Last Word",
-  ["Max Consecutive Ones", "Length of Last Word"]
-);
-assert.equal(lengthMeta.category, "Traversal and Counting");
-
-const verifiedMax = JSON.parse(JSON.stringify(getCurriculumMetadata("dsa-max-consecutive-ones")));
-assert.deepEqual(verifiedMax, {
-  phase: "Phase 1: Array and String Patterns",
-  mainTopic: "Arrays and Strings Basics",
-  category: "Traversal and Counting",
-  pattern: "Traversal and Counting",
-  classificationSource: "verified-problem-map",
+  await loadCurriculumData();
+  assert.equal(fetchCount, 1, "the static curriculum JSON should be fetched once and cached");
+  assert.equal(source.includes("getMainTopicFromCourseNavigation"), false);
+  console.log("AlgoMaster static curriculum mapping: 16 checks passed.");
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
 });
-
-context.location.pathname = "/learn/dsa/length-of-last-word";
-const verifiedLength = JSON.parse(JSON.stringify(getCurriculumMetadata("dsa-length-of-last-word")));
-assert.equal(verifiedLength.mainTopic, "Arrays and Strings Basics");
-assert.equal(verifiedLength.pattern, "Traversal and Counting");
-
-context.location.pathname = "/learn/dsa/swap-two-numbers";
-const verifiedSwap = JSON.parse(JSON.stringify(getCurriculumMetadata("swap-two-numbers")));
-assert.equal(verifiedSwap.phase, "Phase 0.5: Programming Basics");
-assert.equal(verifiedSwap.mainTopic, "Beginner On-Ramp");
-assert.equal(verifiedSwap.category, "Variables, I/O and Operators");
-
-context.location.pathname = "/learn/dsa/new-problem-id";
-const unknownMetadata = JSON.parse(JSON.stringify(getCurriculumMetadata("new-problem-id")));
-assert.equal(unknownMetadata.mainTopic, "");
-assert.equal(unknownMetadata.classificationSource, "unclassified");
-
-context.document.querySelectorAll = () => [
-  { textContent: "AlgoMaster DSA" },
-  { textContent: "Max Consecutive Ones" },
-];
-context.location.pathname = "/learn/dsa/max-consecutive-ones";
-assert.equal(getProblemTitle(), "Max Consecutive Ones", "problem title may be an H3, not an H1");
-
-console.log("AlgoMaster curriculum parser: 14 checks passed.");

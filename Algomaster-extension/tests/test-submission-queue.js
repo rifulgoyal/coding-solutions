@@ -27,8 +27,25 @@ const documentStub = {
 let active = 0;
 let maxActive = 0;
 const sent = [];
+const curriculum = {
+  problems: {
+    "max-consecutive-ones": {
+      phase: "Phase 1: Array and String Patterns",
+      mainTopic: "Arrays and Strings Basics",
+      subtopic: "Traversal and Counting",
+      difficulty: "Easy"
+    },
+    "length-of-last-word": {
+      phase: "Phase 1: Array and String Patterns",
+      mainTopic: "Arrays and Strings Basics",
+      subtopic: "Traversal and Counting",
+      difficulty: "Easy"
+    }
+  }
+};
 const chrome = {
   runtime: {
+    getURL(path) { return "chrome-extension://test/" + path; },
     async sendMessage(message) {
       active++;
       maxActive = Math.max(maxActive, active);
@@ -47,17 +64,18 @@ const location = {
 const context = {
   window: windowStub, document: documentStub, location, chrome, console,
   URL, Date, Set, Promise, setTimeout,
+  fetch: async () => ({ ok: true, json: async () => curriculum }),
 };
 vm.runInNewContext(
   fs.readFileSync(path.join(__dirname, "../content/algomaster.js"), "utf8"),
   context
 );
 
-function submit(problemId, code) {
+async function submit(problemId, code) {
   location.pathname = `/learn/dsa/${problemId}`;
   location.href = `https://algomaster.io/learn/dsa/${problemId}`;
   heading.textContent = problemId.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
-  listeners.message({
+  await listeners.message({
     source: windowStub,
     origin: location.origin,
     data: {
@@ -70,9 +88,9 @@ function submit(problemId, code) {
 }
 
 (async () => {
-  submit("max-consecutive-ones", "print(1)");
-  submit("max-consecutive-ones", "print(1)"); // Duplicate network event is ignored.
-  submit("length-of-last-word", "print(2)"); // A second real submission is queued, not dropped.
+  await submit("max-consecutive-ones", "print(1)");
+  await submit("max-consecutive-ones", "print(1)"); // Duplicate network event is ignored.
+  await submit("length-of-last-word", "print(2)"); // A second real submission is queued, not dropped.
   await new Promise(resolve => setTimeout(resolve, 100));
   assert.deepEqual(sent, ["max-consecutive-ones", "length-of-last-word"]);
   assert.equal(maxActive, 1, "the content-script queue sends one submission at a time");

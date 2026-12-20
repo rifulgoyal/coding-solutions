@@ -28,7 +28,7 @@
     if (url?.includes(ENDPOINT) && method === "POST") {
       Promise.all([bodyPromise, response.clone().json()])
         .then(([body, result]) => publish(body, result))
-        .catch(error => console.warn("[Push-code-Solutions] Could not read submission response", error));
+        .catch(error => console.warn("[Code-push] Could not read submission response", error));
     }
     return response;
   };
@@ -45,11 +45,11 @@
     if (this.__pcsMethod === "POST" && this.__pcsUrl?.includes(ENDPOINT)) {
       this.addEventListener("load", () => {
         try { publish(typeof body === "string" ? body : "", JSON.parse(this.responseText)); }
-        catch (error) { console.warn("[Push-code-Solutions] Could not read XHR submission response", error); }
+        catch (error) { console.warn("[Code-push] Could not read XHR submission response", error); }
       }, { once: true });
     }
     return originalSend.call(this, body);
   };
 
-  console.info("[Push-code-Solutions] AlgoMaster MAIN-world network bridge active.");
+  console.info("[Code-push] AlgoMaster MAIN-world network bridge active.");
 })();
