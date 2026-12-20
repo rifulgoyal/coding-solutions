@@ -99,7 +99,8 @@ class ProblemIdentityTests(unittest.TestCase):
 
         self.assertNotIn("schedule:", content)
         self.assertIn("workflow_dispatch:", content)
-        self.assertIn("'!**/README.md'", content)
+        self.assertIn("'**/README.md'", content)
+        self.assertIn("'!README.md'", content)
         self.assertIn("git add -- README.md", content)
         self.assertNotIn("git add -A", content)
 
