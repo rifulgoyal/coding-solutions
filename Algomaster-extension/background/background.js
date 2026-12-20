@@ -480,7 +480,11 @@ async function listSolutionFiles(token, repo, folder) {
   const response = await fetch(`${GITHUB_API}/repos/${repo}/contents/${path}`, {
     headers: { Authorization: `token ${token}`, "User-Agent": "Code-push" }
   });
-  if (!response.ok) return [];
+  if (!response.ok) {
+    if (response.status === 404) return [];
+    const detail = await response.json().catch(() => ({}));
+    throw new Error(detail.message || `Could not list existing solution files (HTTP ${response.status}).`);
+  }
   const files = await response.json();
   return Array.isArray(files)
     ? files.filter(file => file.type === "file" && /^solution(?:-\d+)?\./i.test(file.name))
