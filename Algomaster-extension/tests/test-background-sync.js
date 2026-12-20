@@ -51,6 +51,13 @@ function response(status, data) {
   let activeFetches = 0;
   let maxActiveFetches = 0;
 
+  const unavailableContext = makeContext(async () => response(403, { message: "API rate limit exceeded" }));
+  await assert.rejects(
+    () => unavailableContext.hooks.listSolutionFiles("token", "owner/repo", "problem"),
+    /API rate limit exceeded/,
+    "README generation must not silently drop existing language links when GitHub is unavailable"
+  );
+
   const context = makeContext(async (url, options = {}) => {
     activeFetches++;
     maxActiveFetches = Math.max(maxActiveFetches, activeFetches);
