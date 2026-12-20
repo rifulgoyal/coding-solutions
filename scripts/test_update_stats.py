@@ -76,8 +76,33 @@ class ProblemIdentityTests(unittest.TestCase):
     def test_dashboard_includes_code_push_release_link(self):
         generated = stats.render_readme()
         self.assertIn("Code-push", generated)
-        self.assertIn("https://github.com/rifulgoyal/coding-solutions/releases/download/v1.6.0/Code-push-v1.6.0.zip", generated)
+        self.assertIn("https://github.com/rifulgoyal/coding-solutions/releases/download/v1.7.0/Code-push-v1.7.0.zip", generated)
         self.assertIn("./Algomaster-extension/", generated)
+
+    def test_update_readme_does_not_modify_problem_readmes(self):
+        folder = self.make_problem("Sample Problem", "sample-problem")
+        readme = folder / "README.md"
+        original = readme.read_text(encoding="utf-8") + "\n## User notes\nKeep this section.\n"
+        readme.write_text(original, encoding="utf-8")
+
+        stats.update_readme()
+
+        self.assertEqual(readme.read_text(encoding="utf-8"), original)
+
+    def test_dashboard_has_no_daily_generation_timestamp(self):
+        generated = stats.render_readme()
+        self.assertNotIn("Dashboard generated automatically on", generated)
+
+    def test_dashboard_workflow_is_event_driven_and_only_stages_root_readme(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "update-stats.yml"
+        content = workflow.read_text(encoding="utf-8")
+
+        self.assertNotIn("schedule:", content)
+        self.assertIn("workflow_dispatch:", content)
+        self.assertIn("'**/README.md'", content)
+        self.assertIn("'!README.md'", content)
+        self.assertIn("git add -- README.md", content)
+        self.assertNotIn("git add -A", content)
 
     def test_dashboard_uses_problem_titles_not_curriculum_category(self):
         self.make_problem("Max Consecutive Ones", "max-consecutive-ones")

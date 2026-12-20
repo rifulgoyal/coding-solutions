@@ -1,6 +1,8 @@
 <h1 align="center">🧠 Coding Solutions</h1>
 
-A collection of programming problem solutions, organized by platform and topic.
+A growing archive of coding practice across platforms, with solutions grouped by platform and question.
+
+Each problem folder keeps its context in a README and its accepted implementations as separate source files. The dashboard below is recalculated from repository files, so resubmissions and additional languages do not inflate unique-question counts.
 
 <div align="center">
 
@@ -18,9 +20,9 @@ A collection of programming problem solutions, organized by platform and topic.
 
 ## 🚀 Code-push extension
 
-Automatically sync accepted AlgoMaster DSA submissions to your GitHub repository.
+Code-push currently syncs accepted AlgoMaster submissions to this repository. Its solution file and question README are published together in one Git commit.
 
-[Download Code-push v1.6.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.6.0/Code-push-v1.6.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)
+[Download Code-push v1.7.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.7.0/Code-push-v1.7.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)
 
 ---
 
@@ -61,5 +63,3 @@ coding-solutions/
 ---
 
 <sub>One question counts once across platforms by `Canonical problem ID`, or by normalized title when no canonical ID is set. Every source file counts as one solution file; numbered alternative approaches count separately.</sub>
-
-<sub>Dashboard generated automatically on 2026-12-20.</sub>
