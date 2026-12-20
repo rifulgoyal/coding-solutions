@@ -36,17 +36,22 @@ const { updateStats, getStats, buildSolutionFile, getProblemFolder } = context._
   assert.equal(stats.languages.java, 1, "another language is a separate implementation");
   assert.equal(buildSolutionFile({ code: "print('solution')\n\n" }), "print('solution')\n");
   assert.equal(
-    getProblemFolder({ mainTopic: "Arrays and Strings Basics", difficulty: "Easy", problemTitle: "Max Consecutive Ones" }).folder,
-    "AlgoMaster/arrays-and-strings-basics/Easy/max-consecutive-ones"
+    getProblemFolder({ mainTopic: "Arrays and Strings Basics", subtopic: "Traversal and Counting", classificationStatus: "mapped", difficulty: "Easy", problemTitle: "Max Consecutive Ones" }).folder,
+    "AlgoMaster/arrays-and-strings-basics/traversal-and-counting/max-consecutive-ones"
   );
   assert.equal(
-    getProblemFolder({ mainTopic: "Arrays and Strings Basics", difficulty: "Easy", problemTitle: "Incorrect DOM Heading", problemId: "dsa-max-consecutive-ones" }).folder,
-    "AlgoMaster/arrays-and-strings-basics/Easy/max-consecutive-ones",
+    getProblemFolder({ mainTopic: "Arrays and Strings Basics", subtopic: "", classificationStatus: "mapped", problemTitle: "No Subtopic" }).folder,
+    "AlgoMaster/arrays-and-strings-basics/general/no-subtopic",
+    "problems without a named subtopic use the General folder"
+  );
+  assert.equal(
+    getProblemFolder({ mainTopic: "Arrays and Strings Basics", subtopic: "Traversal and Counting", classificationStatus: "mapped", difficulty: "Easy", problemTitle: "Incorrect DOM Heading", problemId: "dsa-max-consecutive-ones" }).folder,
+    "AlgoMaster/arrays-and-strings-basics/traversal-and-counting/max-consecutive-ones",
     "stable platform problem ID must take priority over a potentially incorrect page heading"
   );
   assert.equal(
-    getProblemFolder({ mainTopic: "", difficulty: "Easy", problemTitle: "New Problem" }).folder,
-    "AlgoMaster/uncategorized/Easy/new-problem"
+    getProblemFolder({ mainTopic: "", subtopic: "", classificationStatus: "needs-review", difficulty: "Easy", problemTitle: "New Problem" }).folder,
+    "AlgoMaster/uncategorized/general/new-problem"
   );
   console.log("Extension background stats: 8 checks passed.");
 })().catch(error => {
