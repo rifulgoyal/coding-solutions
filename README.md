@@ -30,8 +30,8 @@ Code-push currently syncs accepted AlgoMaster submissions to this repository. It
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **12** | `██████████░░░░` **71%** |
-| 🟡 **Medium** | **5** | `████░░░░░░░░░░` **29%** |
+| 🟢 **Easy** | **11** | `█████████░░░░░` **65%** |
+| 🟡 **Medium** | **6** | `█████░░░░░░░░░` **35%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | **Total** | **17** | **100%** |
