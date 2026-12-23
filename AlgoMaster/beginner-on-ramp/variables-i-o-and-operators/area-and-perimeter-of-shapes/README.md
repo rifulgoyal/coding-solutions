@@ -2,43 +2,43 @@
 
 # Area and Perimeter of Shapes
 
-![Difficulty](https://img.shields.io/badge/Difficulty-Easy-2ea44f?style=flat-square) [![AlgoMaster](https://img.shields.io/badge/AlgoMaster-Problem%20page-2563eb?style=for-the-badge)](https://algomaster.io/learn/dsa/area-and-perimeter-of-shapes)
+![Difficulty](https://img.shields.io/badge/Difficulty-Medium-d29922?style=flat-square) [![AlgoMaster](https://img.shields.io/badge/AlgoMaster-Problem%20page-2563eb?style=for-the-badge)](https://algomaster.io/learn/dsa/area-and-perimeter-of-shapes) 
 
 </div>
 
 ## 📝 Problem statement
 
-Write a function `areaAndPerimeter(shape, dims)` that returns the area and perimeter of a 2D shape as a two-element array `[area, perimeter]`. Round both values to two decimal places.
+Write a function `areaAndPerimeter(shape, dims)` that returns the area and the perimeter of a 2D shape as a two-element array `[area, perimeter]`, with each value rounded to two decimal places.
 
-The `shape` argument names one of four supported shapes, and `dims` contains the dimensions:
+The `shape` argument is a string naming one of four supported shapes, and `dims` is an array of the numbers that describe it:
 
-- **Rectangle:** `dims = [length, width]`. Area is `length * width`; perimeter is `2 * (length + width)`.
-- **Square:** `dims = [side]`. Area is `side * side`; perimeter is `4 * side`.
-- **Circle:** `dims = [radius]`. Area is `PI * radius * radius`; perimeter is `2 * PI * radius`. Use `PI = 3.14159`.
-- **Triangle:** `dims = [a, b, c]`. Perimeter is `a + b + c`. Calculate area using Heron's formula: let `s = (a + b + c) / 2`, then area is `sqrt(s * (s - a) * (s - b) * (s - c))`.
+- `"rectangle"` with `dims = [length, width]`. Area is `length * width`, and perimeter is `2 * (length + width)`.
+- `"square"` with `dims = [side]`. Area is `side * side`, and perimeter is `4 * side`.
+- `"circle"` with `dims = [radius]`. Area is `PI * radius * radius`, and the perimeter is the circumference `2 * PI * radius`. Use `PI = 3.14159`.
+- `"triangle"` with `dims = [a, b, c]`. Perimeter is `a + b + c`, and area comes from Heron's formula: let `s = (a + b + c) / 2`, then area is `sqrt(s * (s - a) * (s - b) * (s - c))`.
 
-### Example 1
+### **Example 1:**
 
-**Input:** `shape = "rectangle", dims = [4, 3]`
+**Input:** shape = "rectangle", dims = [4,3]
 
-**Output:** `[12, 14]`
+**Output:** [12,14]
 
-### Example 2
+### **Example 2:**
 
-**Input:** `shape = "triangle", dims = [3, 4, 5]`
+**Input:** shape = "triangle", dims = [3,4,5]
 
-**Output:** `[6, 12]`
+**Output:** [6,12]
 
-## ⚙️ Constraints
+### **Constraints:**
 
-- `shape` is one of `"rectangle"`, `"square"`, `"circle"`, or `"triangle"`.
+- `shape` is one of `"rectangle"`, `"square"`, `"circle"`, `"triangle"`.
 - Every number in `dims` is positive.
 - For a triangle, the three sides form a valid triangle.
 - Use `PI = 3.14159` and round each returned value to two decimal places.
 
 ## 💻 Accepted solution
 
-**Python**
+**python**
 
 ```python
 class Solution:
@@ -75,23 +75,24 @@ from math import sqrt
 | Field | Value |
 |---|---|
 | **Platform** | AlgoMaster |
-| **Platform problem ID** | `area-and-perimeter-of-shapes` |
-| **Canonical problem ID** | `area-and-perimeter-of-shapes` |
-| **Difficulty** | Easy |
+| **Platform problem ID** | area-and-perimeter-of-shapes |
+| **Canonical problem ID** | area-and-perimeter-of-shapes |
+| **Difficulty** | Medium |
 | **Main topic** | Beginner On-Ramp |
 | **Subtopic** | Variables, I/O and Operators |
 | **Phase** | Phase 0.5: Programming Basics |
 | **Classification status** | Mapped |
 | **Classification source** | curriculum-json |
-| **Language** | Python |
+| **AlgoMaster page** | https://algomaster.io/learn/dsa/area-and-perimeter-of-shapes |
+| **Language** | python |
 | **Verdict** | Accepted |
 | **Tests passed** | 43/43 |
 | **Failed tests** | 0 |
 | **Runtime** | 2.5 ms |
-| **Memory** | 13 MB |
-| **Last synced** | 2026-12-19 |
+| **Memory** | 12.88 MB |
+| **Last synced** | 2026-12-23 |
 
 </details>
 
 ---
-*Automatically synced by Push-code-Solutions.*
+*Automatically synced by Code-push.*
