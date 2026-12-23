@@ -35,9 +35,19 @@ Return `"Vowel"` if the letter is one of `a`, `e`, `i`, `o`, or `u` (in either c
 ```python
 class Solution:
     def vowelOrConsonant(self, ch: str) -> str:
-        if ch.lower() in "aeiou":
-            return "Vowel"
-        return "Consonant"
+        match ch.lower() :
+            case "a":
+                return "Vowel"
+            case "e":
+                return "Vowel"
+            case "i":
+                return "Vowel"
+            case "o":
+                return "Vowel"
+            case "u":
+                return "Vowel"
+            case _ :
+                return "Consonant"
 ```
 
 ## 📂 Solution files
@@ -65,8 +75,8 @@ class Solution:
 | **Verdict** | Accepted |
 | **Tests passed** | 6/6 |
 | **Failed tests** | 0 |
-| **Runtime** | 0.17 ms |
-| **Memory** | 12.59 MB |
+| **Runtime** | 0.28 ms |
+| **Memory** | 12.72 MB |
 | **Last synced** | 2026-12-23 |
 
 </details>
