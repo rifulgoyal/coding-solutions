@@ -8,8 +8,8 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-17-2563eb?style=for-the-badge" alt="Unique Problems: 17"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-18-7c3aed?style=for-the-badge" alt="Solution Files: 18"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-18-2563eb?style=for-the-badge" alt="Unique Problems: 18"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-19-7c3aed?style=for-the-badge" alt="Solution Files: 19"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-5-ea580c?style=for-the-badge" alt="Current Streak: 5"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -30,26 +30,26 @@ Code-push currently syncs accepted AlgoMaster submissions to this repository. It
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **11** | `█████████░░░░░` **65%** |
-| 🟡 **Medium** | **6** | `█████░░░░░░░░░` **35%** |
+| 🟢 **Easy** | **12** | `█████████░░░░░` **67%** |
+| 🟡 **Medium** | **6** | `█████░░░░░░░░░` **33%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **17** | **100%** |
+| **Total** | **18** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **12** | `█████████░░░░░` **67%** |
-| [**CodeChef**](./codechef/) | **5** | `████░░░░░░░░░░` **28%** |
-| [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **6%** |
+| [**AlgoMaster**](./AlgoMaster/) | **13** | `██████████░░░░` **68%** |
+| [**CodeChef**](./codechef/) | **5** | `████░░░░░░░░░░` **26%** |
+| [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **5%** |
 
 ## 💻 Solution files by language
 
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **12** |
+| **Python** | **13** |
 
 ## 📁 Repository structure
 
