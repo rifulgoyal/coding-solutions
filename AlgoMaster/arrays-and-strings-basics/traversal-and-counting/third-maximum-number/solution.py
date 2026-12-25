@@ -6,6 +6,7 @@ class Solution:
                 distinct.append(i)
         
         if len(distinct) >= 3:
+            distinct.sort(reverse=True)
             return distinct[2]
         else:
             distinct.sort()

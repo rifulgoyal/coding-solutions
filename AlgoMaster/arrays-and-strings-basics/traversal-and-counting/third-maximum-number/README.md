@@ -90,6 +90,7 @@ class Solution:
                 distinct.append(i)
         
         if len(distinct) >= 3:
+            distinct.sort(reverse=True)
             return distinct[2]
         else:
             distinct.sort()
@@ -123,8 +124,8 @@ class Solution:
 | **Verdict** | Accepted |
 | **Tests passed** | 5/5 |
 | **Failed tests** | 0 |
-| **Runtime** | 0.19 ms |
-| **Memory** | 12.85 MB |
+| **Runtime** | 0.15 ms |
+| **Memory** | 12.84 MB |
 | **Last synced** | 2026-12-25 |
 
 </details>
