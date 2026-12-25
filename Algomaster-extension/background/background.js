@@ -233,7 +233,7 @@ function getNextSolutionFileName(extension, existingFiles = []) {
 
 function validateSolutionFileName(filename, extension) {
   const value = String(filename || "").trim();
-  if (!/^solution(?:[_-][a-z0-9-]+)?\.[a-z0-9]+$/i.test(value)) {
+  if (!/^solution(?:[_-][a-z0-9_-]+)?\.[a-z0-9]+$/i.test(value)) {
     throw new Error("Filename must start with solution and contain only letters, numbers, underscores or hyphens.");
   }
   if (!value.toLowerCase().endsWith("." + extension.toLowerCase())) {
@@ -612,7 +612,7 @@ async function listSolutionFiles(token, repo, folder) {
   }
   const files = await response.json();
   return Array.isArray(files)
-    ? files.filter(file => file.type === "file" && /^solution(?:[_-][a-z0-9-]+)?\./i.test(file.name))
+    ? files.filter(file => file.type === "file" && /^solution(?:[_-][a-z0-9_-]+)?\./i.test(file.name))
       .map(file => file.name).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     : [];
 }
