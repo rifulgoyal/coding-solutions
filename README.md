@@ -8,8 +8,8 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-22-2563eb?style=for-the-badge" alt="Unique Problems: 22"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-23-7c3aed?style=for-the-badge" alt="Solution Files: 23"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-23-2563eb?style=for-the-badge" alt="Unique Problems: 23"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-24-7c3aed?style=for-the-badge" alt="Solution Files: 24"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -30,18 +30,18 @@ Code-push currently syncs accepted AlgoMaster submissions to this repository. It
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **16** | `██████████░░░░` **73%** |
-| 🟡 **Medium** | **6** | `████░░░░░░░░░░` **27%** |
+| 🟢 **Easy** | **17** | `██████████░░░░` **74%** |
+| 🟡 **Medium** | **6** | `████░░░░░░░░░░` **26%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **22** | **100%** |
+| **Total** | **23** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **17** | `██████████░░░░` **74%** |
-| [**CodeChef**](./codechef/) | **5** | `███░░░░░░░░░░░` **22%** |
+| [**AlgoMaster**](./AlgoMaster/) | **18** | `██████████░░░░` **75%** |
+| [**CodeChef**](./codechef/) | **5** | `███░░░░░░░░░░░` **21%** |
 | [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **4%** |
 
 ## 💻 Solution files by language
@@ -49,7 +49,7 @@ Code-push currently syncs accepted AlgoMaster submissions to this repository. It
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **17** |
+| **Python** | **18** |
 
 ## 📁 Repository structure
 
