@@ -101,6 +101,7 @@
       description: getProblemDescription(),
       topics: getTopicTags(),
       companies: getCompanyTags(),
+      approachCatalogue: getApproachCatalogue(),
       language: request.language,
       code: request.code,
       totalTests: result.totalTests ?? null,
@@ -301,6 +302,13 @@
     return formatted.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
+  function getApproachCatalogue() {
+    const selectors = "h1, h2, h3, h4, h5, h6, a, button, [role=heading], [role=link]";
+    const labels = [...document.querySelectorAll(selectors)]
+      .map(element => normalizeText(element.textContent))
+      .filter(text => /^Approach\s+\d+\s*:/i.test(text));
+    return [...new Set(labels)];
+  }
   function getTopicTags() {
     const tags = [...document.querySelectorAll('a[href*="/tag/"], [data-topic], [class*="topic-tag"]')]
       .map(el => el.textContent.trim()).filter(Boolean);

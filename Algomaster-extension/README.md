@@ -88,6 +88,7 @@ From this folder, run:
 node tests/test-curriculum-parser.js
 node tests/test-background-stats.js
 node tests/test-python-fingerprints.js
+node tests/test-approach-detector.js
 node tests/test-background-sync.js
 node tests/test-submission-queue.js
 node tests/test-release-metadata.js

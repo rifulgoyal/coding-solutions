@@ -274,6 +274,14 @@ async function loadExistingSolutionState(token, repo, folder, language) {
   return { index, solutionFiles };
 }
 
+async function detectSubmissionApproach(submission) {
+  const language = String(submission.language || "").toLowerCase();
+  if (language !== "python" && language !== "python3") {
+    return { name: "Approach 1", catalogueLabel: null, confidence: "low", evidence: [], reason: "unsupported-language" };
+  }
+  if (!globalThis.CodePushApproachDetector) await import("../analysis/approach-detector.js");
+  return globalThis.CodePushApproachDetector.detect(submission.code, submission.approachCatalogue || [], globalThis.parsePython);
+}
 async function analyzeSubmission(submission) {
   const storage = await chrome.storage.local.get(["github_token", "selected_repo"]);
   const token = storage.github_token;
@@ -286,6 +294,7 @@ async function analyzeSubmission(submission) {
     const fingerprints = await getSubmissionFingerprints(submission.code, language);
     const state = await loadExistingSolutionState(token, repo, folder, language);
     const duplicate = findDuplicateSolution(fingerprints, state.index.solutions, language);
+    const approachSuggestion = await detectSubmissionApproach(submission);
     const names = state.solutionFiles.concat(state.index.solutions.map(solution => solution.filename).filter(Boolean));
     return { success: true, duplicate, fingerprints, suggestedFileName: getNextSolutionFileName(extension, names) };
   } catch (error) {
@@ -314,7 +323,8 @@ async function pushToGitHub(submission) {
       return { error: "The filename " + solutionFileName + " already exists. Choose another filename." };
     }
     const savedForLanguage = state.index.solutions.filter(solution => String(solution.language || "").toLowerCase() === language);
-    const approachName = String(submission.approachName || "").trim() || "Approach " + (savedForLanguage.length + 1);
+    const suggestedApproach = submission.approachSuggestion || await detectSubmissionApproach(submission);
+    const approachName = String(submission.approachName || suggestedApproach.name || "").trim() || "Approach " + (savedForLanguage.length + 1);
     state.index.version = 1;
     state.index.platform = "AlgoMaster";
     state.index.problemId = submission.problemSlug || submission.problemId;
@@ -689,7 +699,7 @@ if (globalThis.__PCS_TEST_MODE__) {
   globalThis.__PCS_TEST_HOOKS__ = {
     updateStats, getStats, buildSolutionFile, getProblemFolder,
     languageExtension, toSlug, createSubmissionCommit, buildReadme, listSolutionFiles, enqueueGitHubPush,
-    getSubmissionFingerprints, findDuplicateSolution, getNextSolutionFileName,
+    getSubmissionFingerprints, detectSubmissionApproach, findDuplicateSolution, getNextSolutionFileName,
     validateSolutionFileName, loadExistingSolutionState, analyzeSubmission, pushToGitHub
   };
 }

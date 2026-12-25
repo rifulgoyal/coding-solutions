@@ -40,6 +40,7 @@ jobs:
           node Algomaster-extension/tests/test-curriculum-parser.js
           node Algomaster-extension/tests/test-background-stats.js
           node Algomaster-extension/tests/test-python-fingerprints.js
+          node Algomaster-extension/tests/test-approach-detector.js
           node Algomaster-extension/tests/test-background-sync.js
           node Algomaster-extension/tests/test-submission-queue.js
           node Algomaster-extension/tests/test-submission-classification.js
