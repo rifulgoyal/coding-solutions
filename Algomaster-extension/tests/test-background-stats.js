@@ -20,7 +20,7 @@ const context = { chrome, console, fetch: async () => {}, URL, Promise, Date, gl
 context.globalThis = context;
 const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8");
 vm.runInNewContext(source, context);
-const { updateStats, getStats, buildSolutionFile, getProblemFolder } = context.__PCS_TEST_HOOKS__;
+const { updateStats, getStats, buildSolutionFile, getProblemFolder, findDuplicateSolution, getNextSolutionFileName, validateSolutionFileName } = context.__PCS_TEST_HOOKS__;
 
 (async () => {
   await updateStats({ problemId: "shared-category-id", problemSlug: "max-consecutive-ones", difficulty: "Easy", language: "python" });
@@ -35,6 +35,26 @@ const { updateStats, getStats, buildSolutionFile, getProblemFolder } = context._
   assert.equal(stats.languages.python, 2, "same problem/language pair counts once");
   assert.equal(stats.languages.java, 1, "another language is a separate implementation");
   assert.equal(buildSolutionFile({ code: "print('solution')\n\n" }), "print('solution')\n");
+  assert.equal(findDuplicateSolution(
+    { exactFingerprint: "same", astFingerprint: "new-tree" },
+    [{ language: "python", filename: "solution.py", exactFingerprint: "same", astFingerprint: "old-tree" }],
+    "python"
+  ).type, "exact", "exact source match is checked first");
+  assert.equal(findDuplicateSolution(
+    { exactFingerprint: "new-source", astFingerprint: "same-tree" },
+    [{ language: "python", filename: "solution.py", exactFingerprint: "old-source", astFingerprint: "same-tree" }],
+    "python"
+  ).type, "ast", "AST match catches formatting-only changes");
+  assert.equal(findDuplicateSolution(
+    { exactFingerprint: "same", astFingerprint: "same-tree" },
+    [{ language: "javascript", filename: "solution.js", exactFingerprint: "same", astFingerprint: "same-tree" }],
+    "python"
+  ), null, "different languages must not be compared");
+  assert.equal(getNextSolutionFileName("py", ["solution.py"]), "solution_1.py");
+  assert.equal(getNextSolutionFileName("py", ["solution.py", "solution_1.py", "solution-2.py"]), "solution_3.py");
+  assert.equal(validateSolutionFileName("solution_hash_map.py", "py"), "solution_hash_map.py");
+  assert.throws(() => validateSolutionFileName("../solution.py", "py"), /Filename must/);
+  assert.throws(() => validateSolutionFileName("solution.js", "py"), /must use the .py extension/);
   assert.equal(
     getProblemFolder({ mainTopic: "Arrays and Strings Basics", subtopic: "Traversal and Counting", classificationStatus: "mapped", difficulty: "Easy", problemTitle: "Max Consecutive Ones" }).folder,
     "AlgoMaster/arrays-and-strings-basics/traversal-and-counting/max-consecutive-ones"

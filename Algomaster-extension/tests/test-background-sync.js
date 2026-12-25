@@ -4,6 +4,10 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8");
+const CodePushFingerprints = require("../analysis/fingerprints.js");
+const { webcrypto } = require("node:crypto");
+const { TextDecoder, TextEncoder } = require("node:util");
+let parsePython;
 
 function makeContext(fetchImpl, storage = {}) {
   const chrome = {
@@ -21,7 +25,7 @@ function makeContext(fetchImpl, storage = {}) {
   };
   const context = {
     chrome, console, fetch: fetchImpl, URL, Promise, Date, Set, setTimeout,
-    btoa, unescape, encodeURIComponent, globalThis: null, __PCS_TEST_MODE__: true,
+    btoa, atob, TextDecoder, TextEncoder, crypto: webcrypto, CodePushFingerprints, parsePython,
   };
   context.globalThis = context;
   vm.runInNewContext(source, context);
@@ -37,6 +41,7 @@ function response(status, data) {
 }
 
 (async () => {
+  ({ parse: parsePython } = await import("../vendor/python-ast.mjs"));
   assert.equal(source.includes("stats-trigger.json"), false, "the obsolete stats trigger must be removed");
 
   const calls = [];
@@ -70,6 +75,10 @@ function response(status, data) {
 
     if (pathname === "/repos/owner/repo" && method === "GET") {
       return response(200, { default_branch: "main" });
+    }
+    if (pathname.endsWith("/contents/AlgoMaster/arrays-and-strings-basics/traversal-and-counting/problem-a/approaches.json")
+      || pathname.endsWith("/contents/AlgoMaster/arrays-and-strings-basics/traversal-and-counting/problem-b/approaches.json")) {
+      return response(404, { message: "Not Found" });
     }
     if (pathname === "/repos/owner/repo/contents/AlgoMaster/arrays-and-strings-basics/traversal-and-counting/problem-a"
       && method === "GET") {
@@ -153,10 +162,10 @@ function response(status, data) {
   assert.ok(problemBReadme.content.includes("solution.py"));
 
   for (const tree of trees) {
-    assert.equal(tree.tree.length, 2, "solution and question README must share one tree");
+    assert.equal(tree.tree.length, 3, "solution, README and approach metadata must share one tree");
     assert.deepEqual(
       tree.tree.map(entry => entry.path.split("/").pop()).sort(),
-      ["README.md", "solution.py"]
+      ["README.md", "approaches.json", "solution.py"]
     );
   }
 

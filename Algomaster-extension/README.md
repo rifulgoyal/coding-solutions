@@ -32,8 +32,8 @@ AlgoMaster/
 
 - A problem without an official subtopic is stored under `General`.
 - Difficulty is shown in the problem README and continues to feed the Easy / Medium / Hard counters.
-- The extension writes one primary file per language (`solution.py`, `solution.java`, etc.). Numbered alternatives such as `solution-2.py` are preserved and linked from the README.
-- An accepted resubmission updates the primary file for that language.
+- v1.8 stores multiple implementations per language (`solution.py`, `solution_1.py`, `solution_2.py`, etc.) instead of overwriting the previous implementation.
+- `approaches.json` records each saved implementation, its approach label and duplicate-detection fingerprints. Legacy v1.7 solution files are fingerprinted when first compared.
 
 ## Curriculum data setup
 

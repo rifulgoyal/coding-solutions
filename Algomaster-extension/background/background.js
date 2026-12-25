@@ -184,41 +184,165 @@ async function createRepo(token, repoName, isPrivate = true) {
 
 // ── File Upload to GitHub ───────────────────────────────────────────────────
 
+async function getSubmissionFingerprints(code, language) {
+  if (!globalThis.CodePushFingerprints || typeof globalThis.parsePython !== "function") {
+    await import("../analysis/fingerprints.js");
+    const parser = await import("../vendor/python-ast.mjs");
+    globalThis.parsePython = parser.parse;
+  }
+  return globalThis.CodePushFingerprints.compute(code, language, globalThis.parsePython);
+}
+
+async function readRepositoryTextFile(token, repo, path) {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(GITHUB_API + "/repos/" + repo + "/contents/" + encodedPath, {
+    headers: { Authorization: "token " + token, "User-Agent": "Code-push" }
+  });
+  if (response.status === 404) return null;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "Could not read " + path + " (HTTP " + response.status + ").");
+  if (typeof data.content !== "string" || data.encoding !== "base64") {
+    throw new Error("GitHub did not return base64 content for " + path + ".");
+  }
+  const binary = atob(data.content.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function findDuplicateSolution(candidate, records, language) {
+  const sameLanguage = records.filter(record =>
+    String(record.language || "").toLowerCase() === String(language || "").toLowerCase()
+  );
+  const exact = sameLanguage.find(record => candidate.exactFingerprint &&
+    record.exactFingerprint === candidate.exactFingerprint);
+  if (exact) return { type: "exact", filename: exact.filename, approachName: exact.approachName || "" };
+  const structural = sameLanguage.find(record => candidate.astFingerprint &&
+    record.astFingerprint === candidate.astFingerprint);
+  if (structural) return { type: "ast", filename: structural.filename, approachName: structural.approachName || "" };
+  return null;
+}
+
+function getNextSolutionFileName(extension, existingFiles = []) {
+  const names = new Set(existingFiles.map(name => String(name).toLowerCase()));
+  const primary = "solution." + extension;
+  if (!names.has(primary.toLowerCase())) return primary;
+  let number = 1;
+  while (names.has("solution_" + number + "." + extension) || names.has("solution-" + number + "." + extension)) number++;
+  return "solution_" + number + "." + extension;
+}
+
+function validateSolutionFileName(filename, extension) {
+  const value = String(filename || "").trim();
+  if (!/^solution(?:[_-][a-z0-9-]+)?\.[a-z0-9]+$/i.test(value)) {
+    throw new Error("Filename must start with solution and contain only letters, numbers, underscores or hyphens.");
+  }
+  if (!value.toLowerCase().endsWith("." + extension.toLowerCase())) {
+    throw new Error("Filename must use the ." + extension + " extension for this language.");
+  }
+  return value;
+}
+
+async function loadExistingSolutionState(token, repo, folder, language) {
+  const extension = languageExtension(language);
+  const indexText = await readRepositoryTextFile(token, repo, folder + "/approaches.json");
+  let index = { version: 1, platform: "AlgoMaster", problemId: folder.split("/").pop(), solutions: [] };
+  if (indexText !== null) {
+    try {
+      const parsed = JSON.parse(indexText);
+      if (!parsed || parsed.version !== 1 || !Array.isArray(parsed.solutions)) throw new Error("approaches.json has an unsupported structure.");
+      index = parsed;
+    } catch (error) {
+      throw new Error("Could not read approach metadata safely: " + error.message);
+    }
+  }
+  const solutionFiles = await listSolutionFiles(token, repo, folder);
+  const records = [...index.solutions];
+  for (const filename of solutionFiles) {
+    if (!filename.toLowerCase().endsWith("." + extension.toLowerCase())) continue;
+    if (records.some(record => record.filename === filename &&
+      String(record.language || "").toLowerCase() === String(language || "").toLowerCase())) continue;
+    const existingSource = await readRepositoryTextFile(token, repo, folder + "/" + filename);
+    if (existingSource === null) continue;
+    const fingerprints = await getSubmissionFingerprints(existingSource, language);
+    records.push({
+      language: String(language || "").toLowerCase(), filename, approachName: "Existing solution",
+      exactFingerprint: fingerprints.exactFingerprint, astFingerprint: fingerprints.astFingerprint,
+      astStatus: fingerprints.astStatus, legacy: true
+    });
+  }
+  index.solutions = records;
+  return { index, solutionFiles };
+}
+
+async function analyzeSubmission(submission) {
+  const storage = await chrome.storage.local.get(["github_token", "selected_repo"]);
+  const token = storage.github_token;
+  const repo = storage.selected_repo;
+  if (!token || !repo) return { error: "Connect GitHub and select a repository first." };
+  try {
+    const folder = getProblemFolder(submission).folder;
+    const language = String(submission.language || "").toLowerCase();
+    const extension = languageExtension(language);
+    const fingerprints = await getSubmissionFingerprints(submission.code, language);
+    const state = await loadExistingSolutionState(token, repo, folder, language);
+    const duplicate = findDuplicateSolution(fingerprints, state.index.solutions, language);
+    const names = state.solutionFiles.concat(state.index.solutions.map(solution => solution.filename).filter(Boolean));
+    return { success: true, duplicate, fingerprints, suggestedFileName: getNextSolutionFileName(extension, names) };
+  } catch (error) {
+    return { error: error.message || "Could not compare the submitted solution." };
+  }
+}
+
 async function pushToGitHub(submission) {
   const storage = await chrome.storage.local.get(["github_token", "selected_repo"]);
-  const { github_token: token, selected_repo: repo } = storage;
+  const token = storage.github_token;
+  const repo = storage.selected_repo;
   if (!token || !repo) return { error: "Connect GitHub and select your existing coding-solutions repository first." };
-
-  const { folder, problemTitle, classificationWarning } = getProblemFolder(submission);
-  const ext = languageExtension(submission.language);
-  const solutionFileName = `solution.${ext}`;
-  const solutionPath = `${folder}/${solutionFileName}`;
-  const readmePath = `${folder}/README.md`;
-
+  const folderInfo = getProblemFolder(submission);
+  const folder = folderInfo.folder;
+  const problemTitle = folderInfo.problemTitle;
+  const language = String(submission.language || "").toLowerCase();
+  const extension = languageExtension(language);
   try {
+    const fingerprints = await getSubmissionFingerprints(submission.code, language);
+    const state = await loadExistingSolutionState(token, repo, folder, language);
+    const duplicate = findDuplicateSolution(fingerprints, state.index.solutions, language);
+    if (duplicate) return { success: true, duplicate: true, duplicateType: duplicate.type, existingFile: duplicate.filename };
+    const knownFiles = state.solutionFiles.concat(state.index.solutions.map(solution => solution.filename).filter(Boolean));
+    const solutionFileName = validateSolutionFileName(submission.solutionFileName || getNextSolutionFileName(extension, knownFiles), extension);
+    if (knownFiles.some(filename => String(filename).toLowerCase() === solutionFileName.toLowerCase())) {
+      return { error: "The filename " + solutionFileName + " already exists. Choose another filename." };
+    }
+    const savedForLanguage = state.index.solutions.filter(solution => String(solution.language || "").toLowerCase() === language);
+    const approachName = String(submission.approachName || "").trim() || "Approach " + (savedForLanguage.length + 1);
+    state.index.version = 1;
+    state.index.platform = "AlgoMaster";
+    state.index.problemId = submission.problemSlug || submission.problemId;
+    state.index.solutions.push({
+      language, filename: solutionFileName, approachName,
+      exactFingerprint: fingerprints.exactFingerprint, astFingerprint: fingerprints.astFingerprint,
+      astStatus: fingerprints.astStatus, createdAt: new Date(submission.timestamp || Date.now()).toISOString()
+    });
+    const solutionPath = folder + "/" + solutionFileName;
+    const readmePath = folder + "/README.md";
+    const metadataPath = folder + "/approaches.json";
     const solution = buildSolutionFile(submission);
-    const readme = await buildReadme(submission, token, repo, folder, solutionFileName);
-    const commit = await createSubmissionCommit(
-      token,
-      repo,
-      [
-        { path: solutionPath, content: solution },
-        { path: readmePath, content: readme }
-      ],
-      `Update ${problemTitle} (${submission.language || ext})`
-    );
-
+    const readme = await buildReadme(Object.assign({}, submission, { approachName }), token, repo, folder, solutionFileName);
+    const metadata = JSON.stringify(state.index, null, 2) + "\n";
+    const commit = await createSubmissionCommit(token, repo, [
+      { path: solutionPath, content: solution },
+      { path: readmePath, content: readme },
+      { path: metadataPath, content: metadata }
+    ], "Save " + approachName + " for " + problemTitle + " (" + language + ")");
     await updateStats(submission);
     return {
-      success: true,
-      warning: classificationWarning,
-      url: `https://github.com/${repo}/blob/${commit.branch}/${solutionPath}`
+      success: true, warning: folderInfo.classificationWarning, approachName, solutionFileName,
+      url: "https://github.com/" + repo + "/blob/" + commit.branch + "/" + solutionPath
     };
   } catch (error) {
     return { error: error.message || "GitHub sync failed." };
   }
 }
-
 
 function getProblemFolder(submission) {
   const mainTopic = String(submission.mainTopic || "").trim();
@@ -426,6 +550,7 @@ async function buildReadme(sub, token, repo, folder, submittedSolutionFile) {
     ["AlgoMaster page", sub.url],
     ["Original problem", sub.externalUrl],
     ["Language", sub.language],
+    ["Approach", sub.approachName],
     ["Verdict", "Accepted"],
     ["Tests passed", sub.passedTests == null ? null : `${sub.passedTests}/${sub.totalTests ?? "N/A"}`],
     ["Failed tests", sub.failedTests],
@@ -487,7 +612,7 @@ async function listSolutionFiles(token, repo, folder) {
   }
   const files = await response.json();
   return Array.isArray(files)
-    ? files.filter(file => file.type === "file" && /^solution(?:-\d+)?\./i.test(file.name))
+    ? files.filter(file => file.type === "file" && /^solution(?:[_-][a-z0-9-]+)?\./i.test(file.name))
       .map(file => file.name).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     : [];
 }
@@ -527,6 +652,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         await chrome.storage.local.set({ selected_repo: message.repo });
         sendResponse({ success: true });
         break;
+      case "analyze_submission":
+        sendResponse(await analyzeSubmission(message.submission));
+        break;
       case "push_submission":
         sendResponse(await enqueueGitHubPush(message.submission));
         break;
@@ -560,6 +688,8 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 if (globalThis.__PCS_TEST_MODE__) {
   globalThis.__PCS_TEST_HOOKS__ = {
     updateStats, getStats, buildSolutionFile, getProblemFolder,
-    languageExtension, toSlug, createSubmissionCommit, buildReadme, listSolutionFiles, enqueueGitHubPush
+    languageExtension, toSlug, createSubmissionCommit, buildReadme, listSolutionFiles, enqueueGitHubPush,
+    getSubmissionFingerprints, findDuplicateSolution, getNextSolutionFileName,
+    validateSolutionFileName, loadExistingSolutionState, analyzeSubmission, pushToGitHub
   };
 }

@@ -130,10 +130,12 @@
       try {
         showToast("Accepted! Syncing solution to GitHub…", "info");
         const response = await chrome.runtime.sendMessage({ action: "push_submission", submission });
-        if (response?.success) {
+        if (response?.duplicate) {
+          showToast(`Already saved as ${response.existingFile}. No new GitHub commit was created.`, "info");
+        } else if (response?.success) {
           completedSubmissionKeys.add(key);
           if (response.warning) showToast(`Solution synced. ${response.warning}`, "warning", response.url);
-          else showToast("Solution synced to GitHub!", "success", response.url);
+          else showToast(`Solution saved as ${response.solutionFileName || "solution file"}.`, "success", response.url);
         } else {
           showToast(`GitHub sync failed: ${response?.error || "Unknown error"}`, "error");
         }
