@@ -53,6 +53,18 @@ The extractor validates the sidebar before downloading. It reports duplicate slu
 
 If a submitted slug is absent from the JSON, the solution is still synced to `AlgoMaster/Uncategorized/General/<problem-slug>`. Its README is marked **Needs review**, and the extension displays a warning. It will not infer a replacement topic from page text.
 
+## Build the Python AST parser
+
+Code-push bundles the pinned `py-ast` parser locally; it does not load executable parser code from a remote CDN. Before loading the extension from source, run:
+
+```bash
+cd Algomaster-extension
+npm install
+npm run build
+```
+
+The build creates `vendor/python-ast.mjs`, which is generated locally and ignored by Git.
+
 ## Install or update
 
 1. Back up the folder currently loaded by Chrome.
@@ -75,6 +87,7 @@ From this folder, run:
 ```bash
 node tests/test-curriculum-parser.js
 node tests/test-background-stats.js
+node tests/test-python-fingerprints.js
 node tests/test-background-sync.js
 node tests/test-submission-queue.js
 node tests/test-release-metadata.js

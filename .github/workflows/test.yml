@@ -30,10 +30,16 @@ jobs:
       - name: Validate extension manifest
         run: python -c "import json; json.load(open('Algomaster-extension/manifest.json', encoding='utf-8'))"
 
+      - name: Build bundled Python AST parser
+        run: |
+          npm install --prefix Algomaster-extension
+          npm run --prefix Algomaster-extension build
+
       - name: Run extension tests
         run: |
           node Algomaster-extension/tests/test-curriculum-parser.js
           node Algomaster-extension/tests/test-background-stats.js
+          node Algomaster-extension/tests/test-python-fingerprints.js
           node Algomaster-extension/tests/test-background-sync.js
           node Algomaster-extension/tests/test-submission-queue.js
           node Algomaster-extension/tests/test-submission-classification.js
