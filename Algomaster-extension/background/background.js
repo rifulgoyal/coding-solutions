@@ -1,3 +1,7 @@
+import { parse as parsePython } from "../vendor/python-ast.mjs";
+import "../analysis/fingerprints.js";
+import "../analysis/approach-detector.js";
+
 // ==========================================
 // Code-push - Background Service Worker
 // Handles GitHub OAuth & API communication
@@ -185,12 +189,7 @@ async function createRepo(token, repoName, isPrivate = true) {
 // ── File Upload to GitHub ───────────────────────────────────────────────────
 
 async function getSubmissionFingerprints(code, language) {
-  if (!globalThis.CodePushFingerprints || typeof globalThis.parsePython !== "function") {
-    await import("../analysis/fingerprints.js");
-    const parser = await import("../vendor/python-ast.mjs");
-    globalThis.parsePython = parser.parse;
-  }
-  return globalThis.CodePushFingerprints.compute(code, language, globalThis.parsePython);
+  return globalThis.CodePushFingerprints.compute(code, language, parsePython);
 }
 
 async function readRepositoryTextFile(token, repo, path) {
@@ -279,8 +278,7 @@ async function detectSubmissionApproach(submission) {
   if (language !== "python" && language !== "python3") {
     return { name: "Approach 1", catalogueLabel: null, confidence: "low", evidence: [], reason: "unsupported-language" };
   }
-  if (!globalThis.CodePushApproachDetector) await import("../analysis/approach-detector.js");
-  return globalThis.CodePushApproachDetector.detect(submission.code, submission.approachCatalogue || [], globalThis.parsePython);
+  return globalThis.CodePushApproachDetector.detect(submission.code, submission.approachCatalogue || [], parsePython);
 }
 async function analyzeSubmission(submission) {
   const storage = await chrome.storage.local.get(["github_token", "selected_repo"]);

@@ -19,7 +19,8 @@ const chrome = {
 };
 const context = { chrome, console, fetch: async () => {}, URL, Promise, Date, globalThis: null, __PCS_TEST_MODE__: true };
 context.globalThis = context;
-const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8")
+  .replace(/^import\s+[^\n]+;\s*\r?\n/gm, "");
 vm.runInNewContext(source, context);
 const { updateStats, getStats, buildSolutionFile, getProblemFolder, findDuplicateSolution, getNextSolutionFileName, validateSolutionFileName } = context.__PCS_TEST_HOOKS__;
 

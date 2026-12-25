@@ -3,7 +3,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8")
+  .replace(/^import\s+[^\n]+;\s*\r?\n/gm, "");
 const CodePushFingerprints = require("../analysis/fingerprints.js");
 const CodePushApproachDetector = require("../analysis/approach-detector.js");
 const { webcrypto } = require("node:crypto");
