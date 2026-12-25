@@ -71,7 +71,7 @@ vm.runInNewContext(
   context
 );
 
-async function submit(problemId, code) {
+async function submit(problemId, code, requestKind = "submit", response = { status: "accepted", totalTests: 10, passed: 10, failed: 0 }) {
   location.pathname = `/learn/dsa/${problemId}`;
   location.href = `https://algomaster.io/learn/dsa/${problemId}`;
   heading.textContent = problemId.replace(/-/g, " ").replace(/\b\w/g, char => char.toUpperCase());
@@ -81,13 +81,16 @@ async function submit(problemId, code) {
     data: {
       source: "push-code-solutions",
       type: "algomaster-submission-result",
+      requestKind,
       requestBody: JSON.stringify({ problemId, language: "python", code }),
-      response: { status: "accepted", totalTests: 10, passed: 10, failed: 0 },
+      response,
     },
   });
 }
 
 (async () => {
+  await submit("max-consecutive-ones", "print(99)", "run", { status: "accepted", totalTests: 5, passed: 5, failed: 0 });
+  await submit("max-consecutive-ones", "print(98)", "submit", { status: "wrong_answer", totalTests: 100, passed: 33, failed: 67 });
   await submit("max-consecutive-ones", "print(1)");
   await submit("max-consecutive-ones", "print(1)"); // Duplicate network event is ignored.
   await submit("length-of-last-word", "print(2)"); // A second real submission is queued, not dropped.
@@ -95,7 +98,7 @@ async function submit(problemId, code) {
   assert.deepEqual(sent, ["max-consecutive-ones", "length-of-last-word"]);
   assert.equal(maxActive, 1, "the content-script queue sends one submission at a time");
   assert.equal(windowStub.__PCS_TEST_HOOKS__.getProblemSlug(), "length-of-last-word");
-  console.log("Content submission queue: 3 checks passed.");
+  console.log("Content submission queue: Run rejection, failed-verdict rejection, dedupe, and serialized sync checks passed.");
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

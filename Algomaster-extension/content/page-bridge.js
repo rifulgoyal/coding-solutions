@@ -4,10 +4,43 @@
   const SOURCE = "push-code-solutions";
   const ENDPOINT = "/api/v1/coding-practice/submit";
 
+  function classifyRequestBody(requestBody) {
+    let request;
+    try {
+      request = JSON.parse(typeof requestBody === "string" ? requestBody : "");
+    } catch (_) {
+      return "unknown";
+    }
+
+    if (!request || typeof request !== "object" || Array.isArray(request)) return "unknown";
+
+    const hasType = Object.prototype.hasOwnProperty.call(request, "type");
+    const hasTestCases = Object.prototype.hasOwnProperty.call(request, "testCases");
+    const type = String(request.type || "").toLowerCase();
+
+    // Observed AlgoMaster Run payload: type "lite" and a testCases collection.
+    if (type === "lite" || hasTestCases) return "run";
+
+    // An unfamiliar typed payload must not be treated as a real submission.
+    if (hasType) return "unknown";
+
+    // Observed Submit payload: code, language and problemId, without Run markers.
+    if (
+      typeof request.code === "string" && request.code.trim() &&
+      typeof request.language === "string" && request.language.trim() &&
+      typeof request.problemId === "string" && request.problemId.trim()
+    ) {
+      return "submit";
+    }
+
+    return "unknown";
+  }
+
   function publish(requestBody, response) {
     window.postMessage({
       source: SOURCE,
       type: "algomaster-submission-result",
+      requestKind: classifyRequestBody(requestBody),
       requestBody,
       response
     }, window.location.origin);
@@ -50,6 +83,10 @@
     }
     return originalSend.call(this, body);
   };
+
+  if (window.__PCS_TEST_MODE__) {
+    window.__PCS_TEST_HOOKS__ = { classifyRequestBody };
+  }
 
   console.info("[Code-push] AlgoMaster MAIN-world network bridge active.");
 })();

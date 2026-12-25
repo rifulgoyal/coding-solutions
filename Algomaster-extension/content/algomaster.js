@@ -37,6 +37,38 @@
     ].join("\n")
   };
 
+  function isConfirmedAcceptedSubmission(requestKind, request, result) {
+    if (requestKind !== "submit") return false;
+    if (!request || typeof request !== "object" || Array.isArray(request)) return false;
+
+    // Independently reject the observed Run markers, even if the bridge label is wrong.
+    if (
+      Object.prototype.hasOwnProperty.call(request, "type") ||
+      Object.prototype.hasOwnProperty.call(request, "testCases")
+    ) {
+      return false;
+    }
+
+    if (
+      typeof request.code !== "string" || !request.code.trim() ||
+      typeof request.language !== "string" || !request.language.trim() ||
+      typeof request.problemId !== "string" || !request.problemId.trim()
+    ) {
+      return false;
+    }
+
+    if (String(result?.status || "").trim().toLowerCase() !== "accepted") return false;
+
+    const countFields = ["totalTests", "passed", "failed"];
+    const hasCounts = countFields.some(field => result[field] !== undefined && result[field] !== null);
+    if (hasCounts) {
+      if (!countFields.every(field => Number.isInteger(result[field]))) return false;
+      if (result.totalTests <= 0 || result.failed !== 0 || result.passed !== result.totalTests) return false;
+    }
+
+    return true;
+  }
+
   window.addEventListener("message", async event => {
     if (event.source !== window || event.origin !== location.origin) return;
     const data = event.data;
@@ -46,7 +78,7 @@
     try { request = JSON.parse(data.requestBody || "{}"); } catch (_) { return; }
     const result = data.response || {};
 
-    if (String(result.status || "").toLowerCase() !== "accepted") return;
+    if (!isConfirmedAcceptedSubmission(data.requestKind, request, result)) return;
     if (!request.code || !request.problemId) {
       showToast("Accepted response detected, but code or problem ID was missing.", "warning");
       return;
@@ -396,7 +428,8 @@
 
   if (window.__PCS_TEST_MODE__) {
     window.__PCS_TEST_HOOKS__ = {
-      getCurriculumMetadata, loadCurriculumData, getProblemTitle, getProblemSlug
+      getCurriculumMetadata, loadCurriculumData, getProblemTitle, getProblemSlug,
+      isConfirmedAcceptedSubmission
     };
   }
 
