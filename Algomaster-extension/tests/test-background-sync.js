@@ -6,7 +6,6 @@ const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "../background/background.js"), "utf8");
 const CodePushFingerprints = require("../analysis/fingerprints.js");
 const CodePushApproachDetector = require("../analysis/approach-detector.js");
-const CodePushApproachDetector = require("../analysis/approach-detector.js");
 const { webcrypto } = require("node:crypto");
 const { TextDecoder, TextEncoder } = require("node:util");
 let parsePython;
@@ -28,7 +27,6 @@ function makeContext(fetchImpl, storage = {}) {
   const context = {
     chrome, console, fetch: fetchImpl, URL, Promise, Date, Set, setTimeout,
     btoa, atob, TextDecoder, TextEncoder, crypto: webcrypto, CodePushFingerprints, CodePushApproachDetector, parsePython,
-    CodePushApproachDetector,
     unescape, encodeURIComponent, globalThis: null, __PCS_TEST_MODE__: true,
   };
   context.globalThis = context;
