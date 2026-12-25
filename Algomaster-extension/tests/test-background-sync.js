@@ -26,6 +26,7 @@ function makeContext(fetchImpl, storage = {}) {
   const context = {
     chrome, console, fetch: fetchImpl, URL, Promise, Date, Set, setTimeout,
     btoa, atob, TextDecoder, TextEncoder, crypto: webcrypto, CodePushFingerprints, parsePython,
+    unescape, encodeURIComponent, globalThis: null, __PCS_TEST_MODE__: true,
   };
   context.globalThis = context;
   vm.runInNewContext(source, context);
