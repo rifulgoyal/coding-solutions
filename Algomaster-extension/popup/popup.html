@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Code-push · v1.7.0</title>
+  <title>Code-push · v1.8.0</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -269,6 +269,43 @@
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* v1.8 dashboard refinement */
+    body { background: radial-gradient(ellipse at 50% -20%, #173044 0%, #0d1117 52%); }
+    .header { background: rgba(22,27,34,.92); border-bottom-color: #344454; }
+    .header-text h1 { letter-spacing: -.45px; }
+    .view { padding: 15px; }
+    .profile-card, .stat-card, .total-stat, .repo-badge {
+      background: linear-gradient(145deg, #171f29, #111820);
+      border-color: #2b3947;
+      box-shadow: 0 5px 18px rgba(0,0,0,.12);
+    }
+    .section-title { color: #93a8b9; margin-top: 17px; }
+    .automation-card {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin: 12px 0 16px; padding: 13px 14px; border:1px solid #2d4752;
+      border-radius:10px; background:linear-gradient(130deg,rgba(29,79,80,.28),rgba(19,28,37,.96));
+    }
+    .automation-copy { min-width:0; }
+    .automation-title { font-size:12px; font-weight:650; color:#e6edf3; }
+    .automation-description { margin-top:3px; color:#9aabb9; font-size:10px; line-height:1.4; }
+    .automation-status { display:block; margin-top:5px; color:#f0b66d; font-size:10px; font-weight:600; }
+    .automation-status.enabled { color:#67d9b7; }
+    .switch { position:relative; display:inline-flex; flex:0 0 42px; width:42px; height:24px; }
+    .switch input { position:absolute; opacity:0; width:1px; height:1px; }
+    .switch-track { position:absolute; inset:0; cursor:pointer; border-radius:20px; background:#394653; transition:.18s; }
+    .switch-track::before { content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; border-radius:50%; background:#d5dde5; transition:.18s; }
+    .switch input:checked + .switch-track { background:#16866d; }
+    .switch input:checked + .switch-track::before { transform:translateX(18px); background:#fff; }
+    .switch input:focus-visible + .switch-track { outline:2px solid #75d6c0; outline-offset:3px; }
+    .switch input:disabled + .switch-track { opacity:.55; cursor:wait; }
+    .repo-badge { margin-bottom:14px; }
+    .btn { border-radius:8px; }
+    .btn-primary, .btn-github { background:linear-gradient(135deg,#16866d,#1f9d7e); }
+    .btn-primary:hover, .btn-github:hover { background:linear-gradient(135deg,#1c9c7f,#2cb58f); }
+    .btn-secondary { background:#1b2631; }
+    .alert { border-radius:9px; }
+
   </style>
 </head>
 <body>
@@ -278,7 +315,7 @@
   <img class="logo" src="../icons/icon32.png" alt="AlgoMaster">
   <div class="header-text">
     <h1>Code-push</h1>
-    <p>Auto GitHub sync for AlgoMaster · v1.7.0</p>
+    <p>Solution manager for AlgoMaster · v1.8.0</p>
   </div>
   <span class="header-badge" id="status-badge">●&nbsp;Setup</span>
 </div>
@@ -393,6 +430,19 @@
     <div class="stat-card stat-easy"><div class="stat-num" id="stat-easy">0</div><div class="stat-label">Easy</div></div>
     <div class="stat-card stat-medium"><div class="stat-num" id="stat-medium">0</div><div class="stat-label">Medium</div></div>
     <div class="stat-card stat-hard"><div class="stat-num" id="stat-hard">0</div><div class="stat-label">Hard</div></div>
+  </div>
+
+  <p class="section-title">⚙️ Sync preferences</p>
+  <div class="automation-card">
+    <div class="automation-copy">
+      <div class="automation-title">Automatic push</div>
+      <div class="automation-description">Save new accepted solutions without asking. Duplicates are always skipped.</div>
+      <span class="automation-status" id="auto-push-status">OFF · Ask before saving</span>
+    </div>
+    <label class="switch" aria-label="Automatic push">
+      <input type="checkbox" id="auto-push-toggle">
+      <span class="switch-track"></span>
+    </label>
   </div>
 
   <p class="section-title">📁 Repository</p>

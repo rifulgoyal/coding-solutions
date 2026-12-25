@@ -8,11 +8,11 @@ const popup = fs.readFileSync(path.join(root, "popup/popup.html"), "utf8");
 const versionFile = fs.readFileSync(path.join(root, "VERSION.txt"), "utf8");
 const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
 
-assert.equal(manifest.version, "1.7.0");
-assert.equal(manifest.version_name, "1.7.0");
+assert.equal(manifest.version, "1.8.0");
+assert.equal(manifest.version_name, "1.8.0");
 assert.equal(manifest.name, "Code-push");
-assert.match(popup, /Code-push · v1\.7\.0/);
-assert.match(versionFile, /^Code-push\s+Version: 1\.7\.0/m);
+assert.match(popup, /Code-push · v1\.8\.0/);
+assert.match(versionFile, /^Code-push\s+Version: 1\.8\.0/m);
 assert.match(readme, /Main Topic.*Subtopic.*Problem/s);
 assert.deepEqual(manifest.web_accessible_resources[0].resources, [
   "data/algomaster-curriculum-extraction.json"

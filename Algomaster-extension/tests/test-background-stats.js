@@ -4,8 +4,9 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const storage = {};
+let backgroundMessageListener;
 const chrome = {
-  runtime: { onMessage: { addListener() {} } },
+  runtime: { onMessage: { addListener(listener) { backgroundMessageListener = listener; } } },
   storage: {
     local: {
       async get(keys) {
@@ -29,6 +30,16 @@ const { updateStats, getStats, buildSolutionFile, getProblemFolder, findDuplicat
   await updateStats({ problemId: "max-consecutive-ones", difficulty: "Easy", language: "java" });
   await updateStats({ problemId: "length-of-last-word", difficulty: "Easy", language: "python" });
 
+  const getStatus = () => new Promise(resolve => backgroundMessageListener({ action: "get_status" }, {}, resolve));
+  const setAutoPush = enabled => new Promise(resolve => backgroundMessageListener({ action: "set_auto_push", enabled }, {}, resolve));
+  const initialStatus = await getStatus();
+  assert.equal(initialStatus.auto_push, false, "automatic push must default to off");
+  const enabledStatus = await setAutoPush(true);
+  assert.equal(enabledStatus.auto_push, true);
+  assert.equal((await getStatus()).auto_push, true, "automatic push preference must persist");
+  const disabledStatus = await setAutoPush(false);
+  assert.equal(disabledStatus.auto_push, false);
+  assert.equal((await getStatus()).auto_push, false, "automatic push can be disabled again");
   const stats = await getStats();
   assert.equal(stats.total, 2, "different problem slugs must count separately even if the API ID is shared");
   assert.equal(stats.easy, 2);

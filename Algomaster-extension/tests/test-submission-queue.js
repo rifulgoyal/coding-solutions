@@ -49,10 +49,23 @@ const chrome = {
     async sendMessage(message) {
       active++;
       maxActive = Math.max(maxActive, active);
-      sent.push(message.submission.problemId);
       await new Promise(resolve => setTimeout(resolve, 15));
       active--;
-      return { success: true, url: "https://github.com/owner/repo" };
+      if (message.action === "analyze_submission") {
+        return {
+          success: true,
+          duplicate: null,
+          fingerprints: { exactFingerprint: "test", astFingerprint: null },
+          approachSuggestion: { name: "Approach 1", confidence: "low", catalogueLabel: null },
+          suggestedFileName: "solution.py"
+        };
+      }
+      if (message.action === "get_status") return { auto_push: true };
+      if (message.action === "push_submission") {
+        sent.push(message.submission.problemId);
+        return { success: true, url: "https://github.com/owner/repo", solutionFileName: "solution.py" };
+      }
+      throw new Error("Unexpected message action: " + message.action);
     },
   },
 };
@@ -96,6 +109,7 @@ async function submit(problemId, code, requestKind = "submit", response = { stat
   await submit("length-of-last-word", "print(2)"); // A second real submission is queued, not dropped.
   await new Promise(resolve => setTimeout(resolve, 100));
   assert.deepEqual(sent, ["max-consecutive-ones", "length-of-last-word"]);
+  assert.equal(sent.length, 2, "only the explicit push action should upload a submission");
   assert.equal(maxActive, 1, "the content-script queue sends one submission at a time");
   assert.equal(windowStub.__PCS_TEST_HOOKS__.getProblemSlug(), "length-of-last-word");
   console.log("Content submission queue: Run rejection, failed-verdict rejection, dedupe, and serialized sync checks passed.");

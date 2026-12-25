@@ -126,30 +126,196 @@
       classificationSource: submission.classificationSource
     });
 
-    // Do not drop a second accepted submission while the first GitHub upload is running.
+    // Serialize analysis and any automatic push to avoid overlapping GitHub checks.
     submissionQueue = submissionQueue.then(async () => {
+      let keepPending = false;
       try {
-        showToast("Accepted! Syncing solution to GitHub…", "info");
-        const response = await chrome.runtime.sendMessage({ action: "push_submission", submission });
-        if (response?.duplicate) {
-          showToast(`Already saved as ${response.existingFile}. No new GitHub commit was created.`, "info");
-        } else if (response?.success) {
-          completedSubmissionKeys.add(key);
-          if (response.warning) showToast(`Solution synced. ${response.warning}`, "warning", response.url);
-          else showToast(`Solution saved as ${response.solutionFileName || "solution file"}.`, "success", response.url);
-        } else {
-          showToast(`GitHub sync failed: ${response?.error || "Unknown error"}`, "error");
+        const analysis = await chrome.runtime.sendMessage({ action: "analyze_submission", submission });
+        if (!analysis?.success) {
+          showToast(`Could not prepare solution: ${analysis?.error || "Unknown error"}`, "error");
+          return;
         }
+        if (analysis.duplicate) {
+          completedSubmissionKeys.add(key);
+          showToast(`Already saved as ${analysis.duplicate.filename}. No new GitHub commit was created.`, "info");
+          return;
+        }
+
+        const preparedSubmission = {
+          ...submission,
+          approachSuggestion: analysis.approachSuggestion,
+          approachName: analysis.approachSuggestion?.name || "",
+          solutionFileName: analysis.suggestedFileName
+        };
+        const status = await chrome.runtime.sendMessage({ action: "get_status" });
+
+        if (status?.auto_push === true) {
+          showToast("Accepted! Auto-pushing new solution…", "info");
+          const response = await chrome.runtime.sendMessage({ action: "push_submission", submission: preparedSubmission });
+          handlePushResponse(response, key);
+          return;
+        }
+
+        keepPending = showReviewCard(preparedSubmission, analysis, key);
       } catch (error) {
         console.error("[Code-push]", error);
-        showToast(`Sync error: ${error.message}`, "error");
+        showToast(`Sync preparation failed: ${error.message}`, "error");
       } finally {
-        pendingSubmissionKeys.delete(key);
+        if (!keepPending) pendingSubmissionKeys.delete(key);
       }
     });
   });
 
-  function getProblemSlug() {
+  function handlePushResponse(response, key) {
+    if (response?.duplicate) {
+      completedSubmissionKeys.add(key);
+      showToast(`Already saved as ${response.existingFile}. No new GitHub commit was created.`, "info");
+    } else if (response?.success) {
+      completedSubmissionKeys.add(key);
+      if (response.warning) showToast(`Solution synced. ${response.warning}`, "warning", response.url);
+      else showToast(`Solution saved as ${response.solutionFileName || "solution file"}.`, "success", response.url);
+    } else {
+      showToast(`GitHub sync failed: ${response?.error || "Unknown error"}`, "error");
+    }
+  }
+
+  function ensureReviewCardStyles() {
+    if (document.getElementById("code-push-review-styles")) return;
+    const style = document.createElement("style");
+    style.id = "code-push-review-styles";
+    style.textContent = `
+      #code-push-review-stack { display:grid; gap:12px; margin-top:16px; width:100%; }
+      .cp-review-card { background:#111820; color:#e8edf2; border:1px solid #34404c; border-radius:12px; padding:14px; box-shadow:0 12px 32px #0005; font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+      .cp-review-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+      .cp-review-brand { font-size:11px; font-weight:700; letter-spacing:.08em; color:#70d6c4; text-transform:uppercase; }
+      .cp-review-state { font-size:10px; font-weight:700; color:#7ee2ac; background:#123526; border-radius:20px; padding:3px 8px; }
+      .cp-review-title { font-size:15px; font-weight:700; margin-bottom:3px; }
+      .cp-review-subtitle { color:#a7b4c0; font-size:11px; margin-bottom:12px; }
+      .cp-review-hint { background:#17232e; border:1px solid #2d4050; border-radius:8px; padding:9px 10px; margin-bottom:10px; color:#c2d5e5; font-size:11px; }
+      .cp-review-field { display:block; margin:9px 0; }
+      .cp-review-field span { display:block; margin-bottom:4px; color:#9cabb8; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+      .cp-review-field input { width:100%; box-sizing:border-box; color:#f3f6f9; background:#0b1118; border:1px solid #3b4856; border-radius:7px; padding:8px 9px; outline:none; font:inherit; font-size:12px; }
+      .cp-review-field input:focus { border-color:#62cbbb; box-shadow:0 0 0 2px #62cbbb22; }
+      .cp-review-actions { display:flex; align-items:center; gap:8px; margin-top:12px; }
+      .cp-review-actions button { border:0; border-radius:7px; padding:8px 10px; font:inherit; font-size:11px; font-weight:600; cursor:pointer; }
+      .cp-review-save { flex:1; color:#06231d; background:#69d5bc; }
+      .cp-review-save:hover { background:#8ae5d0; }
+      .cp-review-discard { color:#c3ccd5; background:#26323e; }
+      .cp-review-timer { margin-left:auto; color:#a8b5c0; font-size:10px; font-variant-numeric:tabular-nums; }
+      .cp-review-timer.cp-expiring { color:#ffaaa5; animation:cp-review-blink .75s steps(2,start) infinite; }
+      @keyframes cp-review-blink { to { opacity:.35; } }
+      @media (prefers-reduced-motion:reduce) { .cp-review-timer.cp-expiring { animation:none; } }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function getReviewCardStack() {
+    let stack = document.getElementById("code-push-review-stack");
+    if (stack) return stack;
+    stack = document.createElement("div");
+    stack.id = "code-push-review-stack";
+    const sidebars = [...document.querySelectorAll("aside, [role=complementary], [class*=sidebar]")];
+    const sidebar = sidebars.find(element => /TABLE OF CONTENTS/i.test(element.innerText || ""));
+    if (sidebar) sidebar.appendChild(stack);
+    else {
+      stack.style.position = "fixed";
+      stack.style.right = "18px";
+      stack.style.bottom = "78px";
+      stack.style.width = "320px";
+      stack.style.maxWidth = "calc(100vw - 36px)";
+      stack.style.zIndex = "999998";
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  function showReviewCard(submission, analysis, key) {
+    ensureReviewCardStyles();
+    const stack = getReviewCardStack();
+    const card = document.createElement("section");
+    card.className = "cp-review-card";
+    card.innerHTML = `<div class="cp-review-top"><span class="cp-review-brand">Code-push</span><span class="cp-review-state">ACCEPTED</span></div>
+      <div class="cp-review-title">New implementation detected</div>
+      <div class="cp-review-subtitle"></div>
+      <div class="cp-review-hint"></div>
+      <label class="cp-review-field"><span>Approach name</span><input class="cp-review-approach" maxlength="80" /></label>
+      <label class="cp-review-field"><span>Solution filename</span><input class="cp-review-filename" maxlength="80" /></label>
+      <div class="cp-review-actions"><button type="button" class="cp-review-discard">Don’t save</button><button type="button" class="cp-review-save">Push to GitHub</button><span class="cp-review-timer">15s</span></div>`;
+    card.querySelector(".cp-review-subtitle").textContent = `${submission.problemTitle} · ${submission.language}`;
+    const suggestion = analysis.approachSuggestion || { name: "New Approach", confidence: "low" };
+    card.querySelector(".cp-review-hint").textContent = suggestion.catalogueLabel
+      ? `Suggested from AlgoMaster: ${suggestion.catalogueLabel} · ${suggestion.confidence} confidence`
+      : `No confident catalogue match · edit the suggested name before saving`;
+    const approachInput = card.querySelector(".cp-review-approach");
+    const filenameInput = card.querySelector(".cp-review-filename");
+    const timer = card.querySelector(".cp-review-timer");
+    const saveButton = card.querySelector(".cp-review-save");
+    approachInput.value = submission.approachName || suggestion.name || "New Approach";
+    filenameInput.value = submission.solutionFileName || analysis.suggestedFileName || "solution.py";
+
+    let remaining = 15;
+    let editing = false;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearInterval(interval);
+      card.remove();
+      pendingSubmissionKeys.delete(key);
+    };
+    const interval = setInterval(() => {
+      if (editing || finished) return;
+      remaining -= 1;
+      timer.textContent = remaining + "s";
+      if (remaining <= 5) timer.classList.add("cp-expiring");
+      if (remaining <= 0) {
+        finish();
+        showToast("Time expired. This accepted solution was not saved.", "info");
+      }
+    }, 1000);
+    card.addEventListener("focusin", () => { editing = true; });
+    card.addEventListener("focusout", event => { editing = card.contains(event.relatedTarget); });
+    const push = async () => {
+      const approachName = approachInput.value.trim();
+      const solutionFileName = filenameInput.value.trim();
+      if (!approachName || !solutionFileName) { showToast("Enter both an approach name and filename.", "warning"); return; }
+      editing = true;
+      saveButton.disabled = true;
+      saveButton.textContent = "Pushing…";
+      try {
+        const response = await chrome.runtime.sendMessage({
+          action: "push_submission",
+          submission: Object.assign({}, submission, { approachName, solutionFileName })
+        });
+        if (response?.success || response?.duplicate) {
+          handlePushResponse(response, key);
+          finish();
+        } else {
+          showToast(`GitHub sync failed: ${response?.error || "Unknown error"}`, "error");
+          editing = false;
+          saveButton.disabled = false;
+          saveButton.textContent = "Push to GitHub";
+        }
+      } catch (error) {
+        showToast(`Sync error: ${error.message}`, "error");
+        editing = false;
+        saveButton.disabled = false;
+        saveButton.textContent = "Push to GitHub";
+      }
+    };
+    saveButton.addEventListener("click", push);
+    card.querySelector(".cp-review-discard").addEventListener("click", () => {
+      finish();
+      showToast("Solution not saved.", "info");
+    });
+    [approachInput, filenameInput].forEach(input => input.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); push(); }
+    }));
+    stack.appendChild(card);
+    return true;
+  }
+
+    function getProblemSlug() {
     return decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "")
       .toLowerCase().replace(/^dsa-/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }

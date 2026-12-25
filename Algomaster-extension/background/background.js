@@ -662,6 +662,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         await chrome.storage.local.set({ selected_repo: message.repo });
         sendResponse({ success: true });
         break;
+      case "set_auto_push": {
+        const enabled = message.enabled === true;
+        await chrome.storage.local.set({ auto_push: enabled });
+        sendResponse({ success: true, auto_push: enabled });
+        break;
+      }
       case "analyze_submission":
         sendResponse(await analyzeSubmission(message.submission));
         break;
@@ -674,8 +680,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       case "get_status": {
         const data = await chrome.storage.local.get([
           "github_token", "github_user", "github_avatar",
-          "github_name", "selected_repo", "statsVersion", "syncedProblems"
+          "github_name", "selected_repo", "statsVersion", "syncedProblems", "auto_push"
         ]);
+        data.auto_push = data.auto_push === true;
         data.stats = await getStats();
         sendResponse(data);
         break;

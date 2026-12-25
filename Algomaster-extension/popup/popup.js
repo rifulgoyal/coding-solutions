@@ -105,6 +105,15 @@ function renderDashboard(status) {
   document.getElementById("stat-total").textContent = stats.total || 0;
   document.getElementById("dash-repo").textContent = status.selected_repo || "Not set";
 
+  const autoPushToggle = document.getElementById("auto-push-toggle");
+  const autoPushStatus = document.getElementById("auto-push-status");
+  if (autoPushToggle) autoPushToggle.checked = status.auto_push === true;
+  if (autoPushStatus) {
+    const enabled = status.auto_push === true;
+    autoPushStatus.textContent = enabled ? "ON · Save accepted solutions automatically" : "OFF · Ask before saving";
+    autoPushStatus.classList.toggle("enabled", enabled);
+  }
+
   const repoLink = document.getElementById("dash-repo-link");
   if (status.selected_repo) {
     repoLink.innerHTML = `<a href="https://github.com/${status.selected_repo}" target="_blank" style="color: var(--accent); font-size: 11px; text-decoration: none;">Open ↗</a>`;
@@ -256,6 +265,26 @@ document.getElementById("btn-create-repo").addEventListener("click", async () =>
     setAlert("setup-alert", res?.error || "Failed to create repository.", "error");
   }
 });
+
+const autoPushToggle = document.getElementById("auto-push-toggle");
+if (autoPushToggle) {
+  autoPushToggle.addEventListener("change", async event => {
+    const toggle = event.currentTarget;
+    const previousValue = !toggle.checked;
+    toggle.disabled = true;
+    try {
+      const result = await msg("set_auto_push", { enabled: toggle.checked });
+      if (!result?.success) throw new Error(result?.error || "Could not save sync preference.");
+      const status = await msg("get_status");
+      renderDashboard(status);
+    } catch (error) {
+      toggle.checked = previousValue;
+      setAlert("dash-alert", error.message || "Could not save sync preference.", "error");
+    } finally {
+      toggle.disabled = false;
+    }
+  });
+}
 
 // ── Dashboard Actions ───────────────────────────────────────────────────────
 

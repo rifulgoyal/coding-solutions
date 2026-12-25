@@ -1,10 +1,10 @@
 # Code-push
 
-**Extension version: `1.7.0`** · Chrome Manifest V3
+**Extension version: `1.8.0`** · Chrome Manifest V3
 
-Automatically sync accepted AlgoMaster DSA submissions to your GitHub coding-solutions repository.
+Save confirmed accepted AlgoMaster DSA submissions to GitHub, filter duplicate implementations, and organize multiple approaches per problem.
 
-## What changed in v1.7.0
+## What changed in v1.8.0
 
 - Uploads each accepted solution and its question README together in one atomic Git commit.
 - Uses GitHub's Git Data API and retries safely when the target branch changes during a submission.
