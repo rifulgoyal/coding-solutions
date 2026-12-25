@@ -18,20 +18,17 @@ For the brute force, you only need to check starting positions from 0 to haystac
 class Solution:
     def strStr(self, haystack: str, needle: str) -> int:
         
-        found = False
+        
         if len(needle) > len(haystack):
             return -1
         
         
         for s in range(len(haystack)-len(needle)+1):
             if haystack[s:(s+len(needle))] == needle:
-                found = True
-                result = s
-                break
-        if found:
-            return result
-        else:
-            return -1
+                
+                return s
+        
+        return -1
 ```
 
 ## 📂 Solution files
@@ -61,8 +58,8 @@ class Solution:
 | **Verdict** | Accepted |
 | **Tests passed** | 10/10 |
 | **Failed tests** | 0 |
-| **Runtime** | 0.32 ms |
-| **Memory** | 12.75 MB |
+| **Runtime** | 0.3 ms |
+| **Memory** | 12.85 MB |
 | **Last synced** | 2026-12-25 |
 
 </details>
