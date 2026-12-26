@@ -18,12 +18,6 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 </div>
 
-## 🚀 Code-push extension
-
-Code-push currently syncs accepted AlgoMaster submissions to this repository. Its solution file and question README are published together in one Git commit.
-
-[Download Code-push v1.7.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.7.0/Code-push-v1.7.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)
-
 ---
 
 ## 📊 Progress by difficulty

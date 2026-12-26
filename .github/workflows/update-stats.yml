@@ -28,7 +28,6 @@ on:
       - '**/*.r'
       - '**/*.sql'
       - '**/README.md'
-      - '!Algomaster-extension/**'
       - '!scripts/**'
       - '!.github/**'
       - '!README.md'
