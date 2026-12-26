@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "platform": "AlgoMaster",
+  "problemId": "missing-ranges",
+  "solutions": [
+    {
+      "language": "python",
+      "filename": "solution.py",
+      "approachName": "Approach 3",
+      "exactFingerprint": "57d7aba73e12d0dd8332c2781c54356ad3654cdaefb0e185d8372c38e2b18213",
+      "astFingerprint": "0627bcb498d0e99e8405ce0986d6768194fb5c886639889c71614a7128758100",
+      "astStatus": "parsed",
+      "createdAt": "2026-12-26T15:29:47.954Z"
+    }
+  ]
+}
