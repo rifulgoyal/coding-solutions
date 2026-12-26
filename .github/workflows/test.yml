@@ -43,6 +43,7 @@ jobs:
           node Algomaster-extension/tests/test-approach-detector.js
           node Algomaster-extension/tests/test-background-sync.js
           node Algomaster-extension/tests/test-submission-queue.js
+          node Algomaster-extension/tests/test-review-card-timer.js
           node Algomaster-extension/tests/test-submission-classification.js
           node Algomaster-extension/tests/test-release-metadata.js
 

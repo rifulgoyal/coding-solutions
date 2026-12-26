@@ -201,10 +201,13 @@
       .cp-review-save { flex:1; color:#06231d; background:#69d5bc; }
       .cp-review-save:hover { background:#8ae5d0; }
       .cp-review-discard { color:#c3ccd5; background:#26323e; }
-      .cp-review-timer { margin-left:auto; color:#a8b5c0; font-size:10px; font-variant-numeric:tabular-nums; }
-      .cp-review-timer.cp-expiring { color:#ffaaa5; animation:cp-review-blink .75s steps(2,start) infinite; }
-      @keyframes cp-review-blink { to { opacity:.35; } }
-      @media (prefers-reduced-motion:reduce) { .cp-review-timer.cp-expiring { animation:none; } }
+      .cp-review-timer { display:inline-flex; align-items:center; gap:6px; margin-left:auto; color:#a8b5c0; font-size:10px; font-variant-numeric:tabular-nums; }
+      .cp-review-timer-dot { width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:#8797a6; }
+      .cp-review-timer.cp-expiring { color:#ffaaa5; }
+      .cp-review-timer.cp-expiring .cp-review-timer-dot { background:#ff7068; box-shadow:0 0 0 2px #ff706833; animation:cp-review-pulse .75s ease-in-out infinite; }
+      .cp-review-timer.cp-disarmed .cp-review-timer-dot { background:#62cbbb; opacity:.65; }
+      @keyframes cp-review-pulse { 50% { transform:scale(.65); opacity:.4; } }
+      @media (prefers-reduced-motion:reduce) { .cp-review-timer.cp-expiring .cp-review-timer-dot { animation:none; } }
     `;
     (document.head || document.documentElement).appendChild(style);
   }
@@ -229,6 +232,38 @@
     return stack;
   }
 
+  function createReviewCountdown(timer, timerValue, card, onExpire) {
+    let remaining = 15;
+    let disarmed = false;
+    let stopped = false;
+    const interval = setInterval(() => {
+      if (disarmed || stopped) return;
+      remaining -= 1;
+      timerValue.textContent = remaining + "s";
+      if (remaining <= 5) timer.classList.add("cp-expiring");
+      if (remaining <= 0) {
+        stop();
+        onExpire();
+      }
+    }, 1000);
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(interval);
+    };
+    const disarm = () => {
+      if (disarmed || stopped) return;
+      disarmed = true;
+      stop();
+      timer.classList.remove("cp-expiring");
+      timer.classList.add("cp-disarmed");
+    };
+    ["pointerdown", "keydown", "focusin", "click"].forEach(type => {
+      card.addEventListener(type, disarm, true);
+    });
+    return { stop, disarm };
+  }
+
   function showReviewCard(submission, analysis, key) {
     ensureReviewCardStyles();
     const stack = getReviewCardStack();
@@ -240,7 +275,7 @@
       <div class="cp-review-hint"></div>
       <label class="cp-review-field"><span>Approach name</span><input class="cp-review-approach" maxlength="80" /></label>
       <label class="cp-review-field"><span>Solution filename</span><input class="cp-review-filename" maxlength="80" /></label>
-      <div class="cp-review-actions"><button type="button" class="cp-review-discard">Don’t save</button><button type="button" class="cp-review-save">Push to GitHub</button><span class="cp-review-timer">15s</span></div>`;
+      <div class="cp-review-actions"><button type="button" class="cp-review-discard">Don’t save</button><button type="button" class="cp-review-save">Push to GitHub</button><span class="cp-review-timer"><span class="cp-review-timer-dot" aria-hidden="true"></span><span class="cp-review-timer-value">15s</span></span></div>`;
     card.querySelector(".cp-review-subtitle").textContent = `${submission.problemTitle} · ${submission.language}`;
     const suggestion = analysis.approachSuggestion || { name: "New Approach", confidence: "low" };
     card.querySelector(".cp-review-hint").textContent = suggestion.catalogueLabel
@@ -249,32 +284,24 @@
     const approachInput = card.querySelector(".cp-review-approach");
     const filenameInput = card.querySelector(".cp-review-filename");
     const timer = card.querySelector(".cp-review-timer");
+    const timerValue = card.querySelector(".cp-review-timer-value");
     const saveButton = card.querySelector(".cp-review-save");
     approachInput.value = submission.approachName || suggestion.name || "New Approach";
     filenameInput.value = submission.solutionFileName || analysis.suggestedFileName || "solution.py";
 
-    let remaining = 15;
-    let editing = false;
     let finished = false;
+    let countdown;
     const finish = () => {
       if (finished) return;
       finished = true;
-      clearInterval(interval);
+      countdown?.stop();
       card.remove();
       pendingSubmissionKeys.delete(key);
     };
-    const interval = setInterval(() => {
-      if (editing || finished) return;
-      remaining -= 1;
-      timer.textContent = remaining + "s";
-      if (remaining <= 5) timer.classList.add("cp-expiring");
-      if (remaining <= 0) {
-        finish();
-        showToast("Time expired. This accepted solution was not saved.", "info");
-      }
-    }, 1000);
-    card.addEventListener("focusin", () => { editing = true; });
-    card.addEventListener("focusout", event => { editing = card.contains(event.relatedTarget); });
+    countdown = createReviewCountdown(timer, timerValue, card, () => {
+      finish();
+      showToast("Time expired. This accepted solution was not saved.", "info");
+    });
     const push = async () => {
       const approachName = approachInput.value.trim();
       const solutionFileName = filenameInput.value.trim();
@@ -604,7 +631,7 @@
 
   if (window.__PCS_TEST_MODE__) {
     window.__PCS_TEST_HOOKS__ = {
-      getCurriculumMetadata, loadCurriculumData, getProblemTitle, getProblemSlug,
+      getCurriculumMetadata, loadCurriculumData, getProblemTitle, getProblemSlug, createReviewCountdown,
       isConfirmedAcceptedSubmission
     };
   }
