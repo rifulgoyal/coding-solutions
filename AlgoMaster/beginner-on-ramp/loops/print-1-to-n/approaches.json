@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "platform": "AlgoMaster",
+  "problemId": "print-1-to-n",
+  "solutions": [
+    {
+      "language": "python",
+      "filename": "solution.py",
+      "approachName": "Simple Append",
+      "exactFingerprint": "8be8e484192e0ac00c8ba327cd94954c9380920d691d2bf86ca3caf0119b5233",
+      "astFingerprint": "565ae97f226e43666634aaa38cb37591f67b890893200753539b2e33f843677d",
+      "astStatus": "parsed",
+      "createdAt": "2026-12-26T10:22:32.912Z"
+    }
+  ]
+}
