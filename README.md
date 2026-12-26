@@ -8,13 +8,13 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-23-2563eb?style=for-the-badge" alt="Unique Problems: 23"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-24-7c3aed?style=for-the-badge" alt="Solution Files: 24"><br><sub>Languages + approaches</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-24-2563eb?style=for-the-badge" alt="Unique Problems: 24"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-25-7c3aed?style=for-the-badge" alt="Solution Files: 25"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-2-ea580c?style=for-the-badge" alt="Current Streak: 2"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
 
-<sub>📅 Last solution update: **2026-12-25**</sub>
+<sub>📅 Last solution update: **2026-12-26**</sub>
 
 </div>
 
@@ -24,18 +24,18 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **17** | `██████████░░░░` **74%** |
-| 🟡 **Medium** | **6** | `████░░░░░░░░░░` **26%** |
+| 🟢 **Easy** | **18** | `██████████░░░░` **75%** |
+| 🟡 **Medium** | **6** | `████░░░░░░░░░░` **25%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **23** | **100%** |
+| **Total** | **24** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **18** | `██████████░░░░` **75%** |
-| [**CodeChef**](./codechef/) | **5** | `███░░░░░░░░░░░` **21%** |
+| [**AlgoMaster**](./AlgoMaster/) | **19** | `███████████░░░` **76%** |
+| [**CodeChef**](./codechef/) | **5** | `███░░░░░░░░░░░` **20%** |
 | [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **4%** |
 
 ## 💻 Solution files by language
@@ -43,7 +43,7 @@ Each problem folder keeps its context in a README and its accepted implementatio
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **18** |
+| **Python** | **19** |
 
 ## 📁 Repository structure
 
