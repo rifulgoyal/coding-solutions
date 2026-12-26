@@ -20,7 +20,6 @@ CODE_EXTENSIONS = {
 IGNORED_DIRS = {
     ".git", ".github", ".vscode", ".idea", "node_modules", "scripts",
     "assets", "docs", "dist", "build", "__pycache__", "venv", ".venv",
-    "Algomaster-extension",
 }
 DIFFICULTIES = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
 GENERIC_STEMS = {"solution", "main", "index", "answer", "program", "code"}
@@ -293,12 +292,6 @@ def render_readme() -> str:
         f"<sub>📅 Last solution update: **{last_update}**</sub>",
         "",
         "</div>",
-        "",
-        "## 🚀 Code-push extension",
-        "",
-        "Code-push currently syncs accepted AlgoMaster submissions to this repository. Its solution file and question README are published together in one Git commit.",
-        "",
-        "[Download Code-push v1.7.0](https://github.com/rifulgoyal/coding-solutions/releases/download/v1.7.0/Code-push-v1.7.0.zip) · [View extension source and installation instructions](./Algomaster-extension/)",
         "",
         "---",
         "",

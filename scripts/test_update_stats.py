@@ -37,11 +37,6 @@ class ProblemIdentityTests(unittest.TestCase):
         self.make_problem("Max Consecutive Ones", "max-consecutive-ones")
         self.make_problem("Length of Last Word", "length-of-last-word", with_solution=False)
 
-        # This is extension source code, not a coding platform or user solution.
-        extension = self.root / "Algomaster-extension" / "popup"
-        extension.mkdir(parents=True)
-        (extension / "popup.js").write_text("console.log('extension')\n", encoding="utf-8")
-
         roots = stats.platform_roots()
         problems, platform_keys, total, languages = stats.problem_records(roots)
 
@@ -73,11 +68,10 @@ class ProblemIdentityTests(unittest.TestCase):
         self.assertEqual(len(platform_keys), 2)
         self.assertEqual(total, 2)
 
-    def test_dashboard_includes_code_push_release_link(self):
+    def test_dashboard_does_not_advertise_the_extension(self):
         generated = stats.render_readme()
-        self.assertIn("Code-push", generated)
-        self.assertIn("https://github.com/rifulgoyal/coding-solutions/releases/download/v1.7.0/Code-push-v1.7.0.zip", generated)
-        self.assertIn("./Algomaster-extension/", generated)
+        self.assertNotIn("Code-push", generated)
+        self.assertNotIn("Algomaster-extension", generated)
 
     def test_update_readme_does_not_modify_problem_readmes(self):
         folder = self.make_problem("Sample Problem", "sample-problem")
@@ -111,7 +105,6 @@ class ProblemIdentityTests(unittest.TestCase):
 
         self.assertIn("**2**", generated)
         self.assertIn("AlgoMaster", generated)
-        self.assertNotIn("| [**Algomaster-extension**]", generated)
 
 
 if __name__ == "__main__":
