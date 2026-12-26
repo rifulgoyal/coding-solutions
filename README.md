@@ -8,8 +8,8 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-26-2563eb?style=for-the-badge" alt="Unique Problems: 26"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-27-7c3aed?style=for-the-badge" alt="Solution Files: 27"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-27-2563eb?style=for-the-badge" alt="Unique Problems: 27"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-28-7c3aed?style=for-the-badge" alt="Solution Files: 28"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-2-ea580c?style=for-the-badge" alt="Current Streak: 2"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -24,18 +24,18 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **20** | `███████████░░░` **77%** |
-| 🟡 **Medium** | **6** | `███░░░░░░░░░░░` **23%** |
+| 🟢 **Easy** | **21** | `███████████░░░` **78%** |
+| 🟡 **Medium** | **6** | `███░░░░░░░░░░░` **22%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
 | ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| **Total** | **26** | **100%** |
+| **Total** | **27** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **21** | `███████████░░░` **78%** |
-| [**CodeChef**](./codechef/) | **5** | `███░░░░░░░░░░░` **19%** |
+| [**AlgoMaster**](./AlgoMaster/) | **22** | `███████████░░░` **79%** |
+| [**CodeChef**](./codechef/) | **5** | `███░░░░░░░░░░░` **18%** |
 | [**LeetCode**](./leetcode/) | **1** | `█░░░░░░░░░░░░░` **4%** |
 
 ## 💻 Solution files by language
@@ -43,7 +43,7 @@ Each problem folder keeps its context in a README and its accepted implementatio
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **21** |
+| **Python** | **22** |
 
 ## 📁 Repository structure
 
