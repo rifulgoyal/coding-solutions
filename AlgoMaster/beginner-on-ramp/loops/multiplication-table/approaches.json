@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "platform": "AlgoMaster",
+  "problemId": "multiplication-table",
+  "solutions": [
+    {
+      "language": "python",
+      "filename": "solution.py",
+      "approachName": "New Approach",
+      "exactFingerprint": "45b43967785e3f72fb9055979dce2d6b97611fe5e2a7219ab64d1ec122b76404",
+      "astFingerprint": "130278ade79bb464477450edcaabaf25016b8d62927ccb9a7c55407fe9c1b907",
+      "astStatus": "parsed",
+      "createdAt": "2026-12-26T14:32:37.650Z"
+    }
+  ]
+}
