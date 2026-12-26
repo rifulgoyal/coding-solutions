@@ -9,7 +9,7 @@ Each problem folder keeps its context in a README and its accepted implementatio
 <table>
 <tr>
 <td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-27-2563eb?style=for-the-badge" alt="Unique Problems: 27"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-28-7c3aed?style=for-the-badge" alt="Solution Files: 28"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-29-7c3aed?style=for-the-badge" alt="Solution Files: 29"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-2-ea580c?style=for-the-badge" alt="Current Streak: 2"><br><sub>Consecutive days</sub></td>
 </tr>
 </table>
@@ -43,7 +43,7 @@ Each problem folder keeps its context in a README and its accepted implementatio
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **22** |
+| **Python** | **23** |
 
 ## 📁 Repository structure
 
