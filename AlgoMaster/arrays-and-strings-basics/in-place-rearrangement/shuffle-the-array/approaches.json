@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "platform": "AlgoMaster",
+  "problemId": "shuffle-the-array",
+  "solutions": [
+    {
+      "language": "python",
+      "filename": "solution.py",
+      "approachName": "New Approach",
+      "exactFingerprint": "4c5547d5f698be2f56f0784b9f31fe8e67717251770f76df27b60a161799d922",
+      "astFingerprint": "8845c86fd74fe03b89d95776eddcc535683e8e02fabc4d6518a5c0c1ba4b7bfa",
+      "astStatus": "parsed",
+      "createdAt": "2026-12-27T16:31:41.338Z"
+    }
+  ]
+}
