@@ -1,54 +1,61 @@
+<h1 align="center">🧠 Coding Solutions</h1>
+
+A growing archive of coding practice across platforms, with solutions grouped by platform and question.
+
+Each problem folder keeps its context in a README and its accepted implementations as separate source files. The dashboard below is recalculated from the repository files, so resubmissions and additional languages do not inflate unique-question counts.
+
 <div align="center">
 
-<img src="https://images.weserv.nl/?url=github.com/PushMyCode-HQ.png&w=140&h=140&mask=corners&mrad=28" width="70" height="70" alt="PushMyCode Logo" />
+<table>
+<tr>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-29-2563eb?style=for-the-badge" alt="Unique Problems: 29"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-31-7c3aed?style=for-the-badge" alt="Solution Files: 31"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
+</tr>
+</table>
 
-# Coding Solutions
-
-![Total Solved](https://img.shields.io/badge/Total_Solved-12-blue?style=for-the-badge)
-![Streak](https://img.shields.io/badge/Streak-1_days-orange?style=for-the-badge)
-![Last Synced](https://img.shields.io/badge/Last_Synced-2026--12--29-green?style=for-the-badge)
-
-> 🚀 Auto-synced by [**PushMyCode**](https://github.com/PushMyCode-HQ) — solve it, forget it, it's on GitHub.
+<sub>📅 Last solution update: **2026-12-29**</sub>
 
 </div>
 
 ---
 
-## 📊 Stats
+## 📊 Progress by difficulty
 
-| Difficulty | Solved |
-|:---:|:---:|
-| 🟢 Easy | **2** |
-| 🟡 Medium | **10** |
-| 🔴 Hard | **0** |
-| **Total** | **12** |
+| Difficulty | Unique questions | Share of all questions |
+|:---|---:|:---|
+| 🟢 **Easy** | **23** | `███████████░░░` **79%** |
+| 🟡 **Medium** | **6** | `███░░░░░░░░░░░` **21%** |
+| 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
+| ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
+| **Total** | **29** | **100%** |
 
-## 🛠️ Languages
+## 🌐 Progress by platform
 
-| Language | Solutions |
-|:---:|:---:|
-| Java | **10** |
-| Python | **2** |
+| Platform | Unique questions | Share of all platform entries |
+|:---|---:|:---|
+| [**AlgoMaster**](./AlgoMaster/) | **23** | `███████████░░░` **77%** |
+| [**CodeChef**](./codechef/) | **5** | `██░░░░░░░░░░░░` **17%** |
+| [**LeetCode**](./leetcode/) | **2** | `█░░░░░░░░░░░░░` **7%** |
 
-## 📂 Repository Structure
+## 💻 Solution files by language
 
-```
-📦 coding-solutions/
-├── leetcode/
-│   ├── easy/
-│   ├── medium/
-│   └── hard/
-├── hackerrank/
+| Language | Files |
+|:---|---:|
+| **Java** | **6** |
+| **Python** | **25** |
+
+## 📁 Repository structure
+
+```text
+coding-solutions/
+├── AlgoMaster/
 ├── codechef/
-├── codeforces/
-├── codingninjas/
-└── gfg/
+└── leetcode/
 ```
 
 ---
 
-<div align="center">
+<sub>One question counts once across platforms by `Canonical problem ID`, or by normalized title when no canonical ID is set. Every source file counts as one solution file; numbered alternative approaches count separately.</sub>
 
-*Last updated: 2026-12-29* · Powered by [**PushMyCode**](https://github.com/PushMyCode-HQ)
-
-</div>
+<sub>Dashboard statistics are recalculated from the repository's solution files after a solution change.</sub>
