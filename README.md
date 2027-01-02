@@ -8,8 +8,8 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 <table>
 <tr>
-<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-30-2563eb?style=for-the-badge" alt="Unique Problems: 30"><br><sub>Across all platforms</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-32-7c3aed?style=for-the-badge" alt="Solution Files: 32"><br><sub>Languages + approaches</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-29-2563eb?style=for-the-badge" alt="Unique Problems: 29"><br><sub>Across all platforms</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Solution%20Files-31-7c3aed?style=for-the-badge" alt="Solution Files: 31"><br><sub>Languages + approaches</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Current%20Streak-0-ea580c?style=for-the-badge" alt="Current Streak: 0"><br><sub>Consecutive days</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Longest%20Streak-0-c026d3?style=for-the-badge" alt="Longest Streak: 0"><br><sub>Best run</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Practice%20Days-0-0891b2?style=for-the-badge" alt="Practice Days: 0"><br><sub>Accepted activity</sub></td>
@@ -26,26 +26,26 @@ Each problem folder keeps its context in a README and its accepted implementatio
 
 | Difficulty | Unique questions | Share of all questions |
 |:---|---:|:---|
-| 🟢 **Easy** | **23** | `███████████░░░` **77%** |
-| 🟡 **Medium** | **6** | `███░░░░░░░░░░░` **20%** |
+| 🟢 **Easy** | **23** | `███████████░░░` **79%** |
+| 🟡 **Medium** | **6** | `███░░░░░░░░░░░` **21%** |
 | 🔴 **Hard** | **0** | `░░░░░░░░░░░░░░` **0%** |
-| ⚪ **Unknown** | **1** | `░░░░░░░░░░░░░░` **3%** |
-| **Total** | **30** | **100%** |
+| ⚪ **Unknown** | **0** | `░░░░░░░░░░░░░░` **0%** |
+| **Total** | **29** | **100%** |
 
 ## 🌐 Progress by platform
 
 | Platform | Unique questions | Share of all platform entries |
 |:---|---:|:---|
-| [**AlgoMaster**](./AlgoMaster/) | **23** | `██████████░░░░` **74%** |
-| [**CodeChef**](./codechef/) | **5** | `██░░░░░░░░░░░░` **16%** |
-| [**LeetCode**](./leetcode/) | **3** | `█░░░░░░░░░░░░░` **10%** |
+| [**AlgoMaster**](./AlgoMaster/) | **23** | `███████████░░░` **77%** |
+| [**CodeChef**](./codechef/) | **5** | `██░░░░░░░░░░░░` **17%** |
+| [**LeetCode**](./leetcode/) | **2** | `█░░░░░░░░░░░░░` **7%** |
 
 ## 💻 Solution files by language
 
 | Language | Files |
 |:---|---:|
 | **Java** | **6** |
-| **Python** | **26** |
+| **Python** | **25** |
 
 ## 📁 Repository structure
 
