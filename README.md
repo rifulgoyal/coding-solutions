@@ -10,11 +10,13 @@ Each problem folder keeps its context in a README and its accepted implementatio
 <tr>
 <td align="center"><img src="https://img.shields.io/badge/Unique%20Problems-30-2563eb?style=for-the-badge" alt="Unique Problems: 30"><br><sub>Across all platforms</sub></td>
 <td align="center"><img src="https://img.shields.io/badge/Solution%20Files-32-7c3aed?style=for-the-badge" alt="Solution Files: 32"><br><sub>Languages + approaches</sub></td>
-<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-1-ea580c?style=for-the-badge" alt="Current Streak: 1"><br><sub>Consecutive days</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Current%20Streak-0-ea580c?style=for-the-badge" alt="Current Streak: 0"><br><sub>Consecutive days</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Longest%20Streak-0-c026d3?style=for-the-badge" alt="Longest Streak: 0"><br><sub>Best run</sub></td>
+<td align="center"><img src="https://img.shields.io/badge/Practice%20Days-0-0891b2?style=for-the-badge" alt="Practice Days: 0"><br><sub>Accepted activity</sub></td>
 </tr>
 </table>
 
-<sub>📅 Last solution update: **2026-12-29**</sub>
+<sub>📅 Last solution push: **2026-12-29** · Last accepted activity: **Not available**</sub>
 
 </div>
 
