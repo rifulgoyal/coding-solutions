@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
+import json
 import re
 import subprocess
 
@@ -245,6 +246,73 @@ def solution_streak(dates: list[date] | None = None, today: date | None = None) 
     return streak
 
 
+
+def activity_summary() -> dict:
+    """Read accepted activity history; commit dates are not used as practice dates."""
+    activity_file = ROOT / ".code-push" / "activity.json"
+    try:
+        payload = json.loads(activity_file.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        payload = {}
+
+    users = payload.get("users", {}) if isinstance(payload, dict) else {}
+    active_dates = set()
+    current_streak = 0
+    longest_streak = 0
+
+    if not isinstance(users, dict):
+        users = {}
+
+    for user in users.values():
+        if not isinstance(user, dict):
+            continue
+        raw_days = user.get("activityDays", {})
+        if not isinstance(raw_days, dict):
+            continue
+        dates = []
+        for value, problem_ids in raw_days.items():
+            if not isinstance(problem_ids, list) or not problem_ids:
+                continue
+            try:
+                dates.append(date.fromisoformat(value))
+            except (TypeError, ValueError):
+                continue
+
+        dates = sorted(set(dates))
+        if not dates:
+            continue
+        active_dates.update(dates)
+
+        timezone_name = (user.get("profile") or {}).get("timezone") or "UTC"
+        try:
+            timezone = ZoneInfo(timezone_name)
+        except Exception:
+            timezone = ZoneInfo("UTC")
+        today = datetime.now(timezone).date()
+        active = set(dates)
+        anchor = today if today in active else today - timedelta(days=1) if today - timedelta(days=1) in active else None
+        current = 0
+        while anchor is not None and anchor in active:
+            current += 1
+            anchor -= timedelta(days=1)
+        current_streak = max(current_streak, current)
+
+        run = 0
+        previous = None
+        for day in dates:
+            run = run + 1 if previous and (day - previous).days == 1 else 1
+            longest_streak = max(longest_streak, run)
+            previous = day
+
+    ordered = sorted(active_dates)
+    return {
+        "current_streak": current_streak,
+        "longest_streak": longest_streak,
+        "practice_days": len(active_dates),
+        "last_activity": ordered[-1].isoformat() if ordered else "Not available",
+    }
+
+
 def shield(label: str, value: str | int, color: str) -> str:
     left = quote(str(label), safe="-._")
     right = quote(str(value), safe="-._")
@@ -267,9 +335,13 @@ def render_readme() -> str:
     platform_counts = Counter(platform for platform, _ in platform_keys)
     platform_directories = {display_platform(root.name): root.name for root in roots}
     platform_total = len(platform_keys)
-    dates = git_solution_dates()
-    streak = solution_streak(dates)
-    last_update = latest_solution_date(dates)
+    solution_dates = git_solution_dates()
+    activity = activity_summary()
+    streak = activity["current_streak"]
+    longest_streak = activity["longest_streak"]
+    practice_days = activity["practice_days"]
+    last_activity = activity["last_activity"]
+    last_update = latest_solution_date(solution_dates)
     unique_total = len(problems)
 
     lines = [
@@ -286,10 +358,12 @@ def render_readme() -> str:
         f'<td align="center">{shield("Unique Problems", unique_total, "2563eb")}<br><sub>Across all platforms</sub></td>',
         f'<td align="center">{shield("Solution Files", total_solutions, "7c3aed")}<br><sub>Languages + approaches</sub></td>',
         f'<td align="center">{shield("Current Streak", streak, "ea580c")}<br><sub>Consecutive days</sub></td>',
+        f'<td align="center">{shield("Longest Streak", longest_streak, "c026d3")}<br><sub>Best run</sub></td>',
+        f'<td align="center">{shield("Practice Days", practice_days, "0891b2")}<br><sub>Accepted activity</sub></td>',
         "</tr>",
         "</table>",
         "",
-        f"<sub>📅 Last solution update: **{last_update}**</sub>",
+        f"<sub>📅 Last solution push: **{last_update}** · Last accepted activity: **{last_activity}**</sub>",
         "",
         "</div>",
         "",

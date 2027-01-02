@@ -28,6 +28,7 @@ on:
       - '**/*.r'
       - '**/*.sql'
       - '**/README.md'
+      - '.code-push/activity.json'
       - '!scripts/**'
       - '!.github/**'
       - '!README.md'
